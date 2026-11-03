@@ -93,6 +93,7 @@ create table ACT_HI_TASKINST (
     TENANT_ID_ nvarchar(64),
     REMOVAL_TIME_ datetime2,
     TASK_STATE_ nvarchar(64),
+    BUSINESS_STATUS_ nvarchar(255),
     primary key (ID_)
 );
 

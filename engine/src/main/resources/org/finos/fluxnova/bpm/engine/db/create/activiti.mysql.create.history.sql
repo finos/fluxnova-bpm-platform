@@ -93,6 +93,7 @@ create table ACT_HI_TASKINST (
     TENANT_ID_ varchar(64),
     REMOVAL_TIME_ datetime,
     TASK_STATE_ varchar(64),
+    BUSINESS_STATUS_ varchar(255),
     primary key (ID_)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE utf8_bin;
 

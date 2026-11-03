@@ -75,7 +75,7 @@
       <!-- Mark as RAN if the schema is already at version 2.0.0 or later.
            Add every newer release version to this list. -->
       <sqlCheck expectedResult="0">
-        SELECT COUNT(*) FROM ACT_GE_SCHEMA_LOG WHERE VERSION_ IN ('2.0.0', '3.0.0', '3.1.0')
+        SELECT COUNT(*) FROM ACT_GE_SCHEMA_LOG WHERE VERSION_ IN ('2.0.0', '3.0.0', '3.1.0', '3.2.0')
       </sqlCheck>
     </preConditions>
     <sqlFile path="fluxnova-upgrade/${db.name}_engine_1.0_to_2.0.sql"
@@ -94,7 +94,7 @@
       <!-- Mark as RAN if the schema is already at version 3.0.0 or later.
            Add every newer release version to this list. -->
       <sqlCheck expectedResult="0">
-        SELECT COUNT(*) FROM ACT_GE_SCHEMA_LOG WHERE VERSION_ IN ('3.0.0', '3.1.0')
+        SELECT COUNT(*) FROM ACT_GE_SCHEMA_LOG WHERE VERSION_ IN ('3.0.0', '3.1.0', '3.2.0')
       </sqlCheck>
     </preConditions>
     <sqlFile path="fluxnova-upgrade/${db.name}_engine_2.0_to_3.0.sql"
@@ -113,7 +113,7 @@
       <!-- Mark as RAN if the schema is already at version 3.1.0.
            Add every newer release version to this list. -->
       <sqlCheck expectedResult="0">
-        SELECT COUNT(*) FROM ACT_GE_SCHEMA_LOG WHERE VERSION_ IN ('3.1.0')
+        SELECT COUNT(*) FROM ACT_GE_SCHEMA_LOG WHERE VERSION_ IN ('3.1.0', '3.2.0')
       </sqlCheck>
     </preConditions>
     <sqlFile path="fluxnova-upgrade/${db.name}_engine_3.0_to_3.1.sql"
@@ -125,6 +125,25 @@
 
   <changeSet author="Fluxnova" id="3.1.0-tag">
     <tagDatabase tag="3.1.0"/>
+  </changeSet>
+
+  <changeSet author="Fluxnova" id="3.1-to-3.2">
+    <preConditions onFail="MARK_RAN">
+      <!-- Mark as RAN if the schema is already at version 3.2.0.
+           Add every newer release version to this list. -->
+      <sqlCheck expectedResult="0">
+        SELECT COUNT(*) FROM ACT_GE_SCHEMA_LOG WHERE VERSION_ IN ('3.2.0')
+      </sqlCheck>
+    </preConditions>
+    <sqlFile path="fluxnova-upgrade/${db.name}_engine_3.1_to_3.2.sql"
+             encoding="UTF-8"
+             relativeToChangelogFile="true"
+             splitStatements="true"
+             stripComments="true"/>
+  </changeSet>
+
+  <changeSet author="Fluxnova" id="3.2.0-tag">
+    <tagDatabase tag="3.2.0"/>
   </changeSet>
 
 </databaseChangeLog>
