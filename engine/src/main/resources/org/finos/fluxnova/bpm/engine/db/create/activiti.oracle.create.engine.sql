@@ -66,7 +66,7 @@ create table ACT_GE_SCHEMA_LOG (
 );
 
 insert into ACT_GE_SCHEMA_LOG
-values ('0', CURRENT_TIMESTAMP, '3.1.1');
+values ('0', CURRENT_TIMESTAMP, '3.2.0');
 
 create table ACT_RE_DEPLOYMENT (
     ID_ NVARCHAR2(64),
@@ -204,6 +204,7 @@ create table ACT_RU_TASK (
     SUSPENSION_STATE_ INTEGER,
     TENANT_ID_ NVARCHAR2(64),
     TASK_STATE_ NVARCHAR2(64),
+    BUSINESS_STATUS_ NVARCHAR2(255),
     primary key (ID_)
 );
 
