@@ -202,9 +202,28 @@ public interface Task {
    * @param taskState the taskState to set
    */
   void setTaskState(String taskState);
+
   /** Returns if an attachment exists for the task */
   boolean hasAttachment();
+
   /** Signifies if a comment exists for the task */
   boolean hasComment();
+
+  /**
+   * Returns the business status of this task (e.g. Approved, Rejected, IGO, NIGO),
+   * or null if no business status is set.
+   *
+   * @return the task's business status or null
+   */
+  String getBusinessStatus();
+
+  /**
+   * Sets the business status of this task. Passing {@code null} removes the business status.
+   * Changes are tracked and written to the user operation log when the task is saved
+   * or the status is changed through {@link TaskService}.
+   *
+   * @param businessStatus the business status to set, may be null
+   */
+  void setBusinessStatus(String businessStatus);
 
 }

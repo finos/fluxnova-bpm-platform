@@ -47,7 +47,8 @@
       SUSPENSION_STATE_,
       TENANT_ID_,
       REV_,
-      TASK_STATE_
+      TASK_STATE_,
+      BUSINESS_STATUS_
     ) values (
       #{id, jdbcType=VARCHAR},
       #{name, jdbcType=VARCHAR},
@@ -71,7 +72,8 @@
       #{suspensionState, jdbcType=INTEGER},
       #{tenantId, jdbcType=VARCHAR},
       1,
-     #{taskState, jdbcType=VARCHAR}
+      #{taskState, jdbcType=VARCHAR},
+      #{businessStatus, jdbcType=VARCHAR}
     )
   </insert>
 
@@ -100,7 +102,8 @@
       FOLLOW_UP_DATE_ = #{followUpDate, jdbcType=TIMESTAMP},
       SUSPENSION_STATE_ = #{suspensionState, jdbcType=INTEGER},
       TENANT_ID_ = #{tenantId, jdbcType=VARCHAR},
-      TASK_STATE_ = #{taskState, jdbcType=VARCHAR}
+      TASK_STATE_ = #{taskState, jdbcType=VARCHAR},
+      BUSINESS_STATUS_ = #{businessStatus, jdbcType=VARCHAR}
     </set>
     where ID_= #{id, jdbcType=VARCHAR}
       and REV_ = #{revision, jdbcType=INTEGER}
@@ -175,6 +178,7 @@
     <result property="suspensionState" column="SUSPENSION_STATE_" jdbcType="INTEGER" />
     <result property="tenantId" column="TENANT_ID_" jdbcType="VARCHAR" />
     <result property="taskState" column="TASK_STATE_" jdbcType="VARCHAR" />
+    <result property="businessStatusWithoutCascade" column="BUSINESS_STATUS_" jdbcType="VARCHAR" />
     <!-- note: if you add mappings here, make sure to select the columns in 'columnSelection' -->
   </resultMap>
 
@@ -232,7 +236,7 @@
     RES.CREATE_TIME_, RES.OWNER_, RES.ASSIGNEE_, RES.DELEGATION_, RES.EXECUTION_ID_,
     RES.PROC_INST_ID_, RES.PROC_DEF_ID_, RES.CASE_EXECUTION_ID_, RES.CASE_INST_ID_,
     RES.CASE_DEF_ID_, RES.TASK_DEF_KEY_, RES.DUE_DATE_, RES.FOLLOW_UP_DATE_,
-    RES.SUSPENSION_STATE_, RES.TENANT_ID_, RES.LAST_UPDATED_, RES.TASK_STATE_
+    RES.SUSPENSION_STATE_, RES.TENANT_ID_, RES.LAST_UPDATED_, RES.TASK_STATE_, RES.BUSINESS_STATUS_
   </sql>
 
   <sql id="selectTaskByQueryCriteriaSql">

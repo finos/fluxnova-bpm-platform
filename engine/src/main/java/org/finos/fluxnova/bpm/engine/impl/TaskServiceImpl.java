@@ -174,6 +174,11 @@ public class TaskServiceImpl extends ServiceImpl implements TaskService {
   }
 
   @Override
+  public void setBusinessStatus(String taskId, String businessStatus) {
+    commandExecutor.execute(new SetTaskBusinessStatusCmd(taskId, businessStatus));
+  }
+
+  @Override
   public void setDueDate(String taskId, Date dueDate) {
     commandExecutor.execute(new SetTaskDueDateCmd(taskId, dueDate));
   }
