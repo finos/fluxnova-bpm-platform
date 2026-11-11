@@ -58,6 +58,7 @@ public class TaskDto {
    * Returns task State of task
    */
   private String taskState;
+  private String businessStatus;
 
   public TaskDto() {
   }
@@ -89,6 +90,7 @@ public class TaskDto {
     this.suspended = task.isSuspended();
     this.tenantId = task.getTenantId();
     this.taskState = task.getTaskState();
+    this.businessStatus = task.getBusinessStatus();
     try {
       this.formKey = task.getFormKey();
       this.fluxnovaFormRef = task.getFluxnovaFormRef();
@@ -255,6 +257,14 @@ public class TaskDto {
     this.taskState = taskState;
   }
 
+  public String getBusinessStatus() {
+    return businessStatus;
+  }
+
+  public void setBusinessStatus(String businessStatus) {
+    this.businessStatus = businessStatus;
+  }
+
   public static TaskDto fromEntity(Task task) {
     TaskDto dto = new TaskDto();
     dto.id = task.getId();
@@ -283,6 +293,7 @@ public class TaskDto {
     dto.suspended = task.isSuspended();
     dto.tenantId = task.getTenantId();
     dto.taskState = task.getTaskState();
+    dto.businessStatus = task.getBusinessStatus();
 
     try {
       dto.formKey = task.getFormKey();

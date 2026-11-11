@@ -85,6 +85,14 @@ public interface TaskQuery extends Query<TaskQuery, Task> {
   TaskQuery taskDescriptionLike(String descriptionLike);
 
   /**
+   * Only select tasks with the given business status.
+   * The query will match the business status of tasks in a case-insensitive way.
+   *
+   * @param businessStatus the business status to match, not null
+   */
+  TaskQuery taskBusinessStatus(String businessStatus);
+
+  /**
    * Only select tasks with the given priority.
    */
   TaskQuery taskPriority(Integer priority);
@@ -993,6 +1001,13 @@ public interface TaskQuery extends Query<TaskQuery, Task> {
    * @throws ProcessEngineException When method has been executed within "or query".
    */
   TaskQuery orderByTaskDescription();
+
+  /**
+   * Order by business status (needs to be followed by {@link #asc()} or {@link #desc()}).
+   *
+   * @throws ProcessEngineException When method has been executed within "or query".
+   */
+  TaskQuery orderByTaskBusinessStatus();
 
   /**
    * Order by priority (needs to be followed by {@link #asc()} or {@link #desc()}).

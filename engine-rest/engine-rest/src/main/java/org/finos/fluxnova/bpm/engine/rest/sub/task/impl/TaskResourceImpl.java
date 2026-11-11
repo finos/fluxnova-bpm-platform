@@ -313,6 +313,18 @@ public class TaskResourceImpl implements TaskResource {
   }
 
   @Override
+  public void setBusinessStatus(BusinessStatusDto dto) {
+    if (dto == null) {
+      throw new InvalidRequestException(Status.BAD_REQUEST, "Request body is required");
+    }
+    try {
+      engine.getTaskService().setBusinessStatus(taskId, dto.getBusinessStatus());
+    } catch (NotFoundException e) {
+      throw new InvalidRequestException(Status.NOT_FOUND, "No matching task with id " + taskId);
+    }
+  }
+
+  @Override
   public List<IdentityLinkDto> getIdentityLinks(String type) {
     TaskService taskService = engine.getTaskService();
     List<IdentityLink> identityLinks = taskService.getIdentityLinksForTask(taskId);

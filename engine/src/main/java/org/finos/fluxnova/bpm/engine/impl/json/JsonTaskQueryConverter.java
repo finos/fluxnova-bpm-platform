@@ -48,6 +48,7 @@ public class JsonTaskQueryConverter extends JsonObjectConverter<TaskQuery> {
   public static final String NAME_NOT_LIKE = "nameNotLike";
   public static final String DESCRIPTION = "description";
   public static final String DESCRIPTION_LIKE = "descriptionLike";
+  public static final String BUSINESS_STATUS = "businessStatus";
   public static final String PRIORITY = "priority";
   public static final String MIN_PRIORITY = "minPriority";
   public static final String MAX_PRIORITY = "maxPriority";
@@ -145,6 +146,7 @@ public class JsonTaskQueryConverter extends JsonObjectConverter<TaskQuery> {
     JsonUtil.addField(json, NAME_NOT_LIKE, query.getNameNotLike());
     JsonUtil.addField(json, DESCRIPTION, query.getDescription());
     JsonUtil.addField(json, DESCRIPTION_LIKE, query.getDescriptionLike());
+    JsonUtil.addField(json, BUSINESS_STATUS, query.getBusinessStatus());
     JsonUtil.addField(json, PRIORITY, query.getPriority());
     JsonUtil.addField(json, MIN_PRIORITY, query.getMinPriority());
     JsonUtil.addField(json, MAX_PRIORITY, query.getMaxPriority());
@@ -324,6 +326,9 @@ public class JsonTaskQueryConverter extends JsonObjectConverter<TaskQuery> {
     }
     if (json.has(DESCRIPTION_LIKE)) {
       query.taskDescriptionLike(JsonUtil.getString(json, DESCRIPTION_LIKE));
+    }
+    if (json.has(BUSINESS_STATUS)) {
+      query.taskBusinessStatus(JsonUtil.getString(json, BUSINESS_STATUS));
     }
     if (json.has(PRIORITY)) {
       query.taskPriority(JsonUtil.getInt(json, PRIORITY));
