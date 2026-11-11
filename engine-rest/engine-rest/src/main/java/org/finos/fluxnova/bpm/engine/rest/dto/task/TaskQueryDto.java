@@ -74,6 +74,7 @@ public class TaskQueryDto extends AbstractQueryDto<TaskQuery> {
   public static final String SORT_BY_CREATE_TIME_VALUE = "created";
   public static final String SORT_BY_LAST_UPDATED_VALUE = "lastUpdated";
   public static final String SORT_BY_DESCRIPTION_VALUE = "description";
+  public static final String SORT_BY_BUSINESS_STATUS_VALUE = "businessStatus";
   public static final String SORT_BY_ID_VALUE = "id";
   public static final String SORT_BY_NAME_VALUE = "name";
   public static final String SORT_BY_NAME_CASE_INSENSITIVE_VALUE = "nameCaseInsensitive";
@@ -99,6 +100,7 @@ public class TaskQueryDto extends AbstractQueryDto<TaskQuery> {
     VALID_SORT_BY_VALUES.add(SORT_BY_CREATE_TIME_VALUE);
     VALID_SORT_BY_VALUES.add(SORT_BY_LAST_UPDATED_VALUE);
     VALID_SORT_BY_VALUES.add(SORT_BY_DESCRIPTION_VALUE);
+    VALID_SORT_BY_VALUES.add(SORT_BY_BUSINESS_STATUS_VALUE);
     VALID_SORT_BY_VALUES.add(SORT_BY_ID_VALUE);
     VALID_SORT_BY_VALUES.add(SORT_BY_NAME_VALUE);
     VALID_SORT_BY_VALUES.add(SORT_BY_NAME_CASE_INSENSITIVE_VALUE);
@@ -143,6 +145,7 @@ public class TaskQueryDto extends AbstractQueryDto<TaskQuery> {
   private String[] taskIdIn;
   private String description;
   private String descriptionLike;
+  private String businessStatus;
   private String involvedUser;
   private String involvedUserExpression;
   private Integer maxPriority;
@@ -431,6 +434,11 @@ public class TaskQueryDto extends AbstractQueryDto<TaskQuery> {
   @FluxnovaQueryParam("descriptionLike")
   public void setDescriptionLike(String descriptionLike) {
     this.descriptionLike = descriptionLike;
+  }
+
+  @FluxnovaQueryParam("businessStatus")
+  public void setBusinessStatus(String businessStatus) {
+    this.businessStatus = businessStatus;
   }
 
   @FluxnovaQueryParam("involvedUser")
@@ -895,6 +903,10 @@ public class TaskQueryDto extends AbstractQueryDto<TaskQuery> {
     return descriptionLike;
   }
 
+  public String getBusinessStatus() {
+    return businessStatus;
+  }
+
   public String getInvolvedUser() {
     return involvedUser;
   }
@@ -1256,6 +1268,9 @@ public class TaskQueryDto extends AbstractQueryDto<TaskQuery> {
     if (descriptionLike != null) {
       query.taskDescriptionLike(descriptionLike);
     }
+    if (businessStatus != null) {
+      query.taskBusinessStatus(businessStatus);
+    }
     if (involvedUser != null) {
       query.taskInvolvedUser(involvedUser);
     }
@@ -1526,6 +1541,8 @@ public class TaskQueryDto extends AbstractQueryDto<TaskQuery> {
       query.orderByLastUpdated();
     } else if (sortBy.equals(SORT_BY_DESCRIPTION_VALUE)) {
       query.orderByTaskDescription();
+    } else if (sortBy.equals(SORT_BY_BUSINESS_STATUS_VALUE)) {
+      query.orderByTaskBusinessStatus();
     } else if (sortBy.equals(SORT_BY_ID_VALUE)) {
       query.orderByTaskId();
     } else if (sortBy.equals(SORT_BY_NAME_VALUE)) {
@@ -1654,6 +1671,7 @@ public class TaskQueryDto extends AbstractQueryDto<TaskQuery> {
     dto.taskDefinitionKeyLike = taskQuery.getKeyLike();
     dto.description = taskQuery.getDescription();
     dto.descriptionLike = taskQuery.getDescriptionLike();
+    dto.businessStatus = taskQuery.getBusinessStatus();
     dto.involvedUser = taskQuery.getInvolvedUser();
     dto.maxPriority = taskQuery.getMaxPriority();
     dto.minPriority = taskQuery.getMinPriority();
@@ -1845,6 +1863,9 @@ public class TaskQueryDto extends AbstractQueryDto<TaskQuery> {
     }
     else if (TaskQueryProperty.DESCRIPTION.equals(queryProperty)) {
       return SORT_BY_DESCRIPTION_VALUE;
+    }
+    else if (TaskQueryProperty.BUSINESS_STATUS.equals(queryProperty)) {
+      return SORT_BY_BUSINESS_STATUS_VALUE;
     }
     else if (TaskQueryProperty.DUE_DATE.equals(queryProperty)) {
       return SORT_BY_DUE_DATE_VALUE;

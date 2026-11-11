@@ -379,6 +379,9 @@
             <if test="query.descriptionLike != null">
               ${queryType} UPPER(RES.DESCRIPTION_) like UPPER(#{query.descriptionLike}) ESCAPE ${escapeChar}
             </if>
+            <if test="query.businessStatus != null">
+              ${queryType} UPPER(RES.BUSINESS_STATUS_) = UPPER(#{query.businessStatus})
+            </if>
             <if test="query.priority != null">
               ${queryType} RES.PRIORITY_ = #{query.priority}
             </if>

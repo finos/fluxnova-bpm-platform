@@ -32,6 +32,7 @@ public interface TaskQueryProperty {
   public static final QueryProperty NAME = new QueryPropertyImpl("NAME_");
   public static final QueryProperty NAME_CASE_INSENSITIVE = new QueryPropertyImpl("NAME_", "LOWER");
   public static final QueryProperty DESCRIPTION = new QueryPropertyImpl("DESCRIPTION_");
+  public static final QueryProperty BUSINESS_STATUS = new QueryPropertyImpl("BUSINESS_STATUS_");
   public static final QueryProperty PRIORITY = new QueryPropertyImpl("PRIORITY_");
   public static final QueryProperty ASSIGNEE = new QueryPropertyImpl("ASSIGNEE_");
   public static final QueryProperty CREATE_TIME = new QueryPropertyImpl("CREATE_TIME_");
