@@ -18,6 +18,7 @@ package org.finos.fluxnova.bpm.engine.impl.persistence.entity;
 
 import static org.finos.fluxnova.bpm.engine.delegate.TaskListener.EVENTNAME_DELETE;
 import static org.finos.fluxnova.bpm.engine.impl.form.handler.DefaultFormHandler.FORM_REF_BINDING_VERSION;
+import static org.finos.fluxnova.bpm.engine.impl.util.EnsureUtil.ensureNotEmpty;
 import static org.finos.fluxnova.bpm.engine.impl.util.EnsureUtil.ensureNotNull;
 
 import java.io.Serializable;
@@ -40,6 +41,7 @@ import org.finos.fluxnova.bpm.engine.delegate.DelegateTask;
 import org.finos.fluxnova.bpm.engine.delegate.Expression;
 import org.finos.fluxnova.bpm.engine.delegate.TaskListener;
 import org.finos.fluxnova.bpm.engine.exception.NotFoundException;
+import org.finos.fluxnova.bpm.engine.exception.NotValidException;
 import org.finos.fluxnova.bpm.engine.exception.NullValueException;
 import org.finos.fluxnova.bpm.engine.form.FluxnovaFormRef;
 import org.finos.fluxnova.bpm.engine.history.UserOperationLogEntry;
@@ -903,6 +905,10 @@ public class TaskEntity extends AbstractVariableScope implements Task, DelegateT
   @Override
   public void setBusinessStatus(String businessStatus) {
     ensureTaskActive();
+    if (businessStatus != null) {
+      businessStatus = businessStatus.trim();
+      ensureNotEmpty(NotValidException.class, "businessStatus", businessStatus);
+    }
     registerCommandContextCloseListener();
     propertyChanged(BUSINESS_STATUS, this.businessStatus, businessStatus);
     this.businessStatus = businessStatus;
