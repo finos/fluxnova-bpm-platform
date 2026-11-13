@@ -58,6 +58,7 @@ public class HistoricTaskInstanceQueryImpl extends AbstractQuery<HistoricTaskIns
   protected String taskParentTaskId;
   protected String taskDescription;
   protected String taskDescriptionLike;
+  protected String businessStatus;
   protected String taskDeleteReason;
   protected String taskDeleteReasonLike;
   protected String taskOwner;
@@ -214,6 +215,13 @@ public class HistoricTaskInstanceQueryImpl extends AbstractQuery<HistoricTaskIns
 
   public HistoricTaskInstanceQueryImpl taskDescriptionLike(String taskDescriptionLike) {
     this.taskDescriptionLike = taskDescriptionLike;
+    return this;
+  }
+
+  @Override
+  public HistoricTaskInstanceQueryImpl taskBusinessStatus(String businessStatus) {
+    ensureNotNull("businessStatus", businessStatus);
+    this.businessStatus = businessStatus;
     return this;
   }
 
@@ -687,6 +695,16 @@ public class HistoricTaskInstanceQueryImpl extends AbstractQuery<HistoricTaskIns
     return this;
   }
 
+  @Override
+  public HistoricTaskInstanceQueryImpl orderByTaskBusinessStatus() {
+    if (isOrQueryActive) {
+      throw new ProcessEngineException("Invalid query usage: cannot set orderByTaskBusinessStatus() within 'or' query");
+    }
+
+    orderBy(HistoricTaskInstanceQueryProperty.BUSINESS_STATUS);
+    return this;
+  }
+
   public HistoricTaskInstanceQuery orderByTaskAssignee() {
     if (isOrQueryActive) {
       throw new ProcessEngineException("Invalid query usage: cannot set orderByTaskAssignee() within 'or' query");
@@ -901,6 +919,10 @@ public class HistoricTaskInstanceQueryImpl extends AbstractQuery<HistoricTaskIns
 
   public String getTaskDescriptionLike() {
     return taskDescriptionLike;
+  }
+
+  public String getBusinessStatus() {
+    return businessStatus;
   }
 
   public String getTaskDeleteReason() {
