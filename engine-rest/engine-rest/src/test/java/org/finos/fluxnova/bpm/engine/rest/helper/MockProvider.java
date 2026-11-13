@@ -185,6 +185,7 @@ public abstract class MockProvider {
   public static final String EXAMPLE_TASK_ID = "anId";
   public static final String EXAMPLE_TASK_ID2 = "anId2";
   public static final String EXAMPLE_TASK_NAME = "aName";
+  public static final String EXAMPLE_TASK_BUSINESS_STATUS = "aBusinessStatus";
   public static final String EXAMPLE_TASK_ASSIGNEE_NAME = "anAssignee";
   public static final String EXAMPLE_TASK_CREATE_TIME = withTimezone("2013-01-23T13:42:42");
   public static final String EXAMPLE_TASK_LAST_UPDATED = withTimezone("2013-01-23T13:42:45");
@@ -1076,6 +1077,7 @@ public abstract class MockProvider {
       .formKey(EXAMPLE_FORM_KEY)
       .fluxnovaFormRef(EXAMPLE_FORM_KEY, EXAMPLE_FORM_REF_BINDING, EXAMPLE_FORM_REF_VERSION)
       .tenantId(EXAMPLE_TENANT_ID)
+      .businessStatus(EXAMPLE_TASK_BUSINESS_STATUS)
       .taskState(EXAMPLE_HISTORIC_TASK_STATE)
       .hasAttachment(EXAMPLE_TASK_ATTACHMENT_STATE)
       .hasComment(EXAMPLE_TASK_COMMENT_STATE);
@@ -2604,6 +2606,7 @@ public abstract class MockProvider {
     when(taskInstance.getRemovalTime()).thenReturn(DateTimeUtil.parseDate(EXAMPLE_HISTORIC_TASK_INST_REMOVAL_TIME));
     when(taskInstance.getRootProcessInstanceId()).thenReturn(EXAMPLE_HISTORIC_TASK_INST_ROOT_PROC_INST_ID);
     when(taskInstance.getTaskState()).thenReturn(EXAMPLE_HISTORIC_TASK_STATE);
+    when(taskInstance.getBusinessStatus()).thenReturn(EXAMPLE_TASK_BUSINESS_STATUS);
 
     return taskInstance;
   }

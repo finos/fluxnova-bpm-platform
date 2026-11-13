@@ -50,6 +50,7 @@ public class MockTaskBuilder {
   private String formKey;
   private FluxnovaFormRef fluxnovaFormRef;
   private String tenantId;
+  private String businessStatus;
   private boolean hasAttachment;
 
   private boolean hasComment;
@@ -170,6 +171,11 @@ public class MockTaskBuilder {
     return this;
   }
 
+  public MockTaskBuilder businessStatus(String businessStatus) {
+    this.businessStatus = businessStatus;
+    return this;
+  }
+
   public MockTaskBuilder taskState(String taskState) {
     this.taskState = taskState;
     return this;
@@ -209,6 +215,7 @@ public class MockTaskBuilder {
     when(mockTask.getFormKey()).thenReturn(formKey);
     when(mockTask.getFluxnovaFormRef()).thenReturn(fluxnovaFormRef);
     when(mockTask.getTenantId()).thenReturn(tenantId);
+    when(mockTask.getBusinessStatus()).thenReturn(businessStatus);
     when(mockTask.getTaskState()).thenReturn(taskState);
     when(mockTask.hasAttachment()).thenReturn(hasAttachment);
     when(mockTask.hasComment()).thenReturn(hasComment);

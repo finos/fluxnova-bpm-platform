@@ -258,6 +258,16 @@ public class HistoricTaskInstanceRestServiceQueryTest extends AbstractRestServic
     inOrder.verify(mockedQuery).desc();
 
     inOrder = Mockito.inOrder(mockedQuery);
+    executeAndVerifySorting("businessStatus", "asc", Status.OK);
+    inOrder.verify(mockedQuery).orderByTaskBusinessStatus();
+    inOrder.verify(mockedQuery).asc();
+
+    inOrder = Mockito.inOrder(mockedQuery);
+    executeAndVerifySorting("businessStatus", "desc", Status.OK);
+    inOrder.verify(mockedQuery).orderByTaskBusinessStatus();
+    inOrder.verify(mockedQuery).desc();
+
+    inOrder = Mockito.inOrder(mockedQuery);
     executeAndVerifySorting("assignee", "asc", Status.OK);
     inOrder.verify(mockedQuery).orderByTaskAssignee();
     inOrder.verify(mockedQuery).asc();
@@ -380,6 +390,22 @@ public class HistoricTaskInstanceRestServiceQueryTest extends AbstractRestServic
     inOrder.verify(mockedQuery).desc();
     inOrder.verify(mockedQuery).orderByTaskPriority();
     inOrder.verify(mockedQuery).asc();
+  }
+
+  @Test
+  public void testBusinessStatusSortingAsPost() {
+    InOrder inOrder = Mockito.inOrder(mockedQuery);
+    Map<String, Object> json = new HashMap<>();
+    json.put("sorting", OrderingBuilder.create()
+      .orderBy("businessStatus").desc()
+      .getJson());
+    given().contentType(POST_JSON_CONTENT_TYPE).body(json)
+      .header("accept", MediaType.APPLICATION_JSON)
+      .then().expect().statusCode(Status.OK.getStatusCode())
+      .when().post(HISTORIC_TASK_INSTANCE_RESOURCE_URL);
+
+    inOrder.verify(mockedQuery).orderByTaskBusinessStatus();
+    inOrder.verify(mockedQuery).desc();
   }
 
   @Test
@@ -522,6 +548,34 @@ public class HistoricTaskInstanceRestServiceQueryTest extends AbstractRestServic
       .when().post(HISTORIC_TASK_INSTANCE_RESOURCE_URL);
 
     verify(mockedQuery).taskId(taskId);
+  }
+
+  @Test
+  public void testQueryByBusinessStatus() {
+    String businessStatus = MockProvider.EXAMPLE_TASK_BUSINESS_STATUS;
+
+    given()
+      .queryParam("businessStatus", businessStatus)
+      .then().expect().statusCode(Status.OK.getStatusCode())
+      .when().get(HISTORIC_TASK_INSTANCE_RESOURCE_URL);
+
+    verify(mockedQuery).taskBusinessStatus(businessStatus);
+  }
+
+  @Test
+  public void testQueryByBusinessStatusAsPost() {
+    String businessStatus = MockProvider.EXAMPLE_TASK_BUSINESS_STATUS;
+
+    Map<String, Object> params = new HashMap<>();
+    params.put("businessStatus", businessStatus);
+
+    given()
+      .contentType(POST_JSON_CONTENT_TYPE)
+      .body(params)
+      .then().expect().statusCode(Status.OK.getStatusCode())
+      .when().post(HISTORIC_TASK_INSTANCE_RESOURCE_URL);
+
+    verify(mockedQuery).taskBusinessStatus(businessStatus);
   }
 
   @Test
@@ -2573,6 +2627,7 @@ public class HistoricTaskInstanceRestServiceQueryTest extends AbstractRestServic
     String returnedCaseExecutionId = from(content).getString("[0].caseExecutionId");
     String returnedTenantId = from(content).getString("[0].tenantId");
     String returnedTaskState = from(content).getString("[0].taskState");
+    String returnedBusinessStatus = from(content).getString("[0].businessStatus");
     Date returnedRemovalTime = DateTimeUtil.parseDate(from(content).getString("[0].removalTime"));
     String returnedRootProcessInstanceId = from(content).getString("[0].rootProcessInstanceId");
 
@@ -2603,6 +2658,7 @@ public class HistoricTaskInstanceRestServiceQueryTest extends AbstractRestServic
     Assertions.assertEquals(DateTimeUtil.parseDate(MockProvider.EXAMPLE_HISTORIC_TASK_INST_REMOVAL_TIME), returnedRemovalTime);
     Assertions.assertEquals(MockProvider.EXAMPLE_HISTORIC_TASK_INST_ROOT_PROC_INST_ID, returnedRootProcessInstanceId);
     Assertions.assertEquals(MockProvider.EXAMPLE_HISTORIC_TASK_STATE,returnedTaskState);
+    Assertions.assertEquals(MockProvider.EXAMPLE_TASK_BUSINESS_STATUS, returnedBusinessStatus);
   }
 
 }
