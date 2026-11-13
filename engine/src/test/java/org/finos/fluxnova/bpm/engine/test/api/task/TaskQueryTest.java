@@ -196,6 +196,53 @@ public class TaskQueryTest extends PluggableProcessEngineTest {
   }
 
   @Test
+  public void testQueryByBusinessStatusCaseInsensitive() {
+    taskService.setBusinessStatus(taskIds.get(0), "Approved");
+    taskService.setBusinessStatus(taskIds.get(1), "Rejected");
+    taskService.setBusinessStatus(taskIds.get(2), "APPROVED");
+
+    TaskQuery query = taskService.createTaskQuery().taskBusinessStatus("approved");
+    assertEquals(2, query.count());
+    assertEquals(2, query.list().size());
+    assertThat(query.listPage(0, 1)).hasSize(1);
+    assertThat(query.listPage(1, 1)).hasSize(1);
+
+    assertEquals(0, taskService.createTaskQuery().taskBusinessStatus("Pending").count());
+    assertThatThrownBy(() -> taskService.createTaskQuery().taskBusinessStatus(null))
+        .isInstanceOf(NullValueException.class);
+  }
+
+  @Test
+  public void testQueryByBusinessStatusCombinedWithOtherFilters() {
+    taskService.setBusinessStatus(taskIds.get(0), "Approved");
+    taskService.setBusinessStatus(taskIds.get(1), "Rejected");
+    taskService.setBusinessStatus(taskIds.get(6), "Approved");
+
+    TaskQuery query = taskService.createTaskQuery()
+        .taskBusinessStatus("approved")
+        .taskName("testTask");
+
+    assertEquals(1, query.count());
+    assertEquals(taskIds.get(0), query.singleResult().getId());
+  }
+
+  @Test
+  public void testQueryByBusinessStatusInOrQuery() {
+    taskService.setBusinessStatus(taskIds.get(0), "Approved");
+
+    List<Task> tasks = taskService.createTaskQuery()
+        .or()
+          .taskBusinessStatus("approved")
+          .taskId(taskIds.get(1))
+        .endOr()
+        .list();
+
+    assertThat(tasks)
+        .extracting(Task::getId)
+        .containsExactlyInAnyOrder(taskIds.get(0), taskIds.get(1));
+  }
+
+  @Test
   public void testQueryByInvalidName() {
     TaskQuery query = taskService.createTaskQuery().taskName("invalid");
     assertNull(query.singleResult());
@@ -2511,6 +2558,44 @@ public class TaskQueryTest extends PluggableProcessEngineTest {
 
     verifySortingAndCount(taskService.createTaskQuery().orderByTaskId().taskName("testTask").asc(), 6, taskById());
     verifySortingAndCount(taskService.createTaskQuery().orderByTaskId().taskName("testTask").desc(), 6, inverted(taskById()));
+  }
+
+  @Test
+  public void testQuerySortingByBusinessStatus() {
+    Map<String, String> businessStatuses = new HashMap<>();
+    for (int i = 0; i < taskIds.size(); i++) {
+      String status = "status-" + (char) ('a' + i);
+      taskService.setBusinessStatus(taskIds.get(i), status);
+      businessStatuses.put(taskIds.get(i), status);
+    }
+
+    List<String> expectedTaskIds = new ArrayList<>(taskIds);
+    expectedTaskIds.sort(Comparator.comparing(businessStatuses::get));
+
+    List<String> ascendingTaskIds = taskService.createTaskQuery()
+        .orderByTaskBusinessStatus()
+        .asc()
+        .list()
+        .stream()
+        .map(Task::getId)
+        .collect(Collectors.toList());
+    assertEquals(expectedTaskIds, ascendingTaskIds);
+
+    List<String> descendingTaskIds = taskService.createTaskQuery()
+        .orderByTaskBusinessStatus()
+        .desc()
+        .list()
+        .stream()
+        .map(Task::getId)
+        .collect(Collectors.toList());
+    Collections.reverse(expectedTaskIds);
+    assertEquals(expectedTaskIds, descendingTaskIds);
+
+    assertEquals(taskIds.size(), taskService.createTaskQuery()
+        .orderByTaskBusinessStatus()
+        .asc()
+        .listPage(0, taskIds.size())
+        .size());
   }
 
   @Test

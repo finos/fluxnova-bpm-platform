@@ -164,6 +164,7 @@ public class FilterTaskQueryTest extends PluggableProcessEngineTest {
     query.taskNameNotLike(testString);
     query.taskDescription(testString);
     query.taskDescriptionLike(testString);
+    query.taskBusinessStatus(testString);
     query.taskPriority(testInteger);
     query.taskMinPriority(testInteger);
     query.taskMaxPriority(testInteger);
@@ -251,6 +252,7 @@ public class FilterTaskQueryTest extends PluggableProcessEngineTest {
     // ordering
     query.orderByExecutionId().desc();
     query.orderByDueDate().asc();
+    query.orderByTaskBusinessStatus().asc();
     query.orderByProcessVariable("var", ValueType.STRING).desc();
 
     List<QueryOrderingProperty> expectedOrderingProperties = query.getOrderingProperties();
@@ -271,6 +273,7 @@ public class FilterTaskQueryTest extends PluggableProcessEngineTest {
     assertEquals(testString, query.getNameLike());
     assertEquals(testString, query.getDescription());
     assertEquals(testString, query.getDescriptionLike());
+    assertEquals(testString, query.getBusinessStatus());
     assertEquals(testInteger, query.getPriority());
     assertEquals(testInteger, query.getMinPriority());
     assertEquals(testInteger, query.getMaxPriority());
@@ -781,6 +784,24 @@ public class FilterTaskQueryTest extends PluggableProcessEngineTest {
     for (Task task : tasks) {
       assertEquals(testUser.getId(), task.getOwner());
     }
+  }
+
+  @Test
+  public void testTaskQueryBusinessStatusFilterIsPersistedAndExecuted() {
+    Task firstTask = taskService.createTaskQuery().taskId("task1").singleResult();
+    Task secondTask = taskService.createTaskQuery().taskId("task2").singleResult();
+    taskService.setBusinessStatus(firstTask.getId(), "Approved");
+    taskService.setBusinessStatus(secondTask.getId(), "Rejected");
+
+    saveQuery(taskService.createTaskQuery().taskBusinessStatus("approved"));
+
+    TaskQuery persistedQuery = filterService.getFilter(filter.getId()).getQuery();
+    assertEquals("approved", ((TaskQueryImpl) persistedQuery).getBusinessStatus());
+
+    List<Task> tasks = filterService.list(filter.getId());
+    assertThat(tasks)
+        .extracting(Task::getId)
+        .containsExactly(firstTask.getId());
   }
 
   @Test
