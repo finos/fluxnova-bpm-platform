@@ -550,6 +550,9 @@
             <if test="query.taskDescriptionLike != null">
               ${queryType} UPPER(RES.DESCRIPTION_) like UPPER(#{query.taskDescriptionLike}) ESCAPE ${escapeChar}
             </if>
+            <if test="query.businessStatus != null">
+              ${queryType} UPPER(RES.BUSINESS_STATUS_) = UPPER(#{query.businessStatus})
+            </if>
             <if test="query.taskDeleteReason != null">
               ${queryType} RES.DELETE_REASON_ = #{query.taskDeleteReason}
             </if>

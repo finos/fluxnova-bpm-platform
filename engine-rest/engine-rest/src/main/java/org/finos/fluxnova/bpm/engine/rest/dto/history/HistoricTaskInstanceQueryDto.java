@@ -61,6 +61,7 @@ public class HistoricTaskInstanceQueryDto extends AbstractQueryDto<HistoricTaskI
   private static final String SORT_BY_START_TIME = "startTime";
   private static final String SORT_BY_TASK_NAME = "taskName";
   private static final String SORT_BY_TASK_DESC = "taskDescription";
+  private static final String SORT_BY_BUSINESS_STATUS = "businessStatus";
   private static final String SORT_BY_ASSIGNEE = "assignee";
   private static final String SORT_BY_OWNER = "owner";
   private static final String SORT_BY_DUE_DATE = "dueDate";
@@ -87,6 +88,7 @@ public class HistoricTaskInstanceQueryDto extends AbstractQueryDto<HistoricTaskI
     VALID_SORT_BY_VALUES.add(SORT_BY_START_TIME);
     VALID_SORT_BY_VALUES.add(SORT_BY_TASK_NAME);
     VALID_SORT_BY_VALUES.add(SORT_BY_TASK_DESC);
+    VALID_SORT_BY_VALUES.add(SORT_BY_BUSINESS_STATUS);
     VALID_SORT_BY_VALUES.add(SORT_BY_ASSIGNEE);
     VALID_SORT_BY_VALUES.add(SORT_BY_OWNER);
     VALID_SORT_BY_VALUES.add(SORT_BY_DUE_DATE);
@@ -113,6 +115,7 @@ public class HistoricTaskInstanceQueryDto extends AbstractQueryDto<HistoricTaskI
   protected String taskNameLike;
   protected String taskDescription;
   protected String taskDescriptionLike;
+  protected String businessStatus;
   protected String taskDefinitionKey;
   protected String[] taskDefinitionKeyIn;
   protected String taskDeleteReason;
@@ -251,6 +254,11 @@ public class HistoricTaskInstanceQueryDto extends AbstractQueryDto<HistoricTaskI
   @FluxnovaQueryParam("taskDescriptionLike")
   public void setTaskDescriptionLike(String taskDescriptionLike) {
     this.taskDescriptionLike = taskDescriptionLike;
+  }
+
+  @FluxnovaQueryParam("businessStatus")
+  public void setBusinessStatus(String businessStatus) {
+    this.businessStatus = businessStatus;
   }
 
   @FluxnovaQueryParam("taskDefinitionKey")
@@ -540,6 +548,9 @@ public class HistoricTaskInstanceQueryDto extends AbstractQueryDto<HistoricTaskI
     if (taskDescriptionLike != null) {
       query.taskDescriptionLike(taskDescriptionLike);
     }
+    if (businessStatus != null) {
+      query.taskBusinessStatus(businessStatus);
+    }
     if (taskDefinitionKey != null) {
       query.taskDefinitionKey(taskDefinitionKey);
     }
@@ -735,6 +746,8 @@ public class HistoricTaskInstanceQueryDto extends AbstractQueryDto<HistoricTaskI
       query.orderByTaskName();
     } else if (sortBy.equals(SORT_BY_TASK_DESC)) {
       query.orderByTaskDescription();
+    } else if (sortBy.equals(SORT_BY_BUSINESS_STATUS)) {
+      query.orderByTaskBusinessStatus();
     } else if (sortBy.equals(SORT_BY_ASSIGNEE)) {
       query.orderByTaskAssignee();
     } else if (sortBy.equals(SORT_BY_OWNER)) {
@@ -761,4 +774,3 @@ public class HistoricTaskInstanceQueryDto extends AbstractQueryDto<HistoricTaskI
   }
 
 }
-
