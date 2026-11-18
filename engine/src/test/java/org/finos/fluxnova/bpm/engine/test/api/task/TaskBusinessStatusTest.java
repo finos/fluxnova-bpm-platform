@@ -16,7 +16,6 @@ import java.util.List;
 
 import org.finos.fluxnova.bpm.engine.ProcessEngineConfiguration;
 import org.finos.fluxnova.bpm.engine.SuspendedEntityInteractionException;
-import org.finos.fluxnova.bpm.engine.exception.NotValidException;
 import org.finos.fluxnova.bpm.engine.exception.NullValueException;
 import org.finos.fluxnova.bpm.engine.history.HistoricTaskInstance;
 import org.finos.fluxnova.bpm.engine.history.UserOperationLogEntry;
@@ -79,19 +78,33 @@ public class TaskBusinessStatusTest extends PluggableProcessEngineTest {
   }
 
   @Test
+  public void shouldInitializeBusinessStatusFromFluxnovaBpmnNamespace() {
+    assertBusinessStatusFromBpmn("fluxnova", "http://fluxnova.finos.org/schema/1.0/bpmn", "  Approved  ", "Approved");
+  }
+
+  @Test
+  public void shouldTreatEmptyBpmnBusinessStatusAsUnset() {
+    assertBusinessStatusFromBpmn("fluxnova", "http://fluxnova.finos.org/schema/1.0/bpmn", "", null);
+  }
+
+  @Test
+  public void shouldTreatWhitespaceBpmnBusinessStatusAsUnset() {
+    assertBusinessStatusFromBpmn("fluxnova", "http://fluxnova.finos.org/schema/1.0/bpmn", "   ", null);
+  }
+
+  @Test
   @Deployment(resources = ONE_TASK_PROCESS)
-  public void shouldRejectEmptyOrWhitespaceStatusWithoutChangingExistingValue() {
+  public void shouldTreatEmptyAndWhitespaceStatusAsClearingTheValue() {
     Task task = startOneTaskProcess();
     taskService.setBusinessStatus(task.getId(), "Approved");
 
-    assertThatThrownBy(() -> taskService.setBusinessStatus(task.getId(), ""))
-        .isInstanceOf(NotValidException.class);
-    assertThatThrownBy(() -> taskService.setBusinessStatus(task.getId(), "   "))
-        .isInstanceOf(NotValidException.class);
+    taskService.setBusinessStatus(task.getId(), "");
+    assertBusinessStatus(task.getId(), null);
+    assertThat(businessStatusOperations(task.getId()).count()).isEqualTo(2);
 
-    Task loadedTask = taskService.createTaskQuery().taskId(task.getId()).singleResult();
-    assertThat(loadedTask.getBusinessStatus()).isEqualTo("Approved");
-    assertThat(businessStatusOperations(task.getId()).count()).isEqualTo(1);
+    taskService.setBusinessStatus(task.getId(), "   ");
+    assertBusinessStatus(task.getId(), null);
+    assertThat(businessStatusOperations(task.getId()).count()).isEqualTo(2);
   }
 
   @Test
@@ -212,6 +225,45 @@ public class TaskBusinessStatusTest extends PluggableProcessEngineTest {
     return taskService.createTaskQuery()
         .processInstanceId(processInstance.getId())
         .singleResult();
+  }
+
+  protected void assertBusinessStatusFromBpmn(String namespacePrefix, String namespaceUri,
+      String configuredStatus, String expectedStatus) {
+    String deploymentId = deployBusinessStatusProcess(namespacePrefix, namespaceUri, configuredStatus);
+    try {
+      ProcessInstance processInstance = runtimeService.startProcessInstanceByKey("businessStatusProcess");
+      Task task = taskService.createTaskQuery()
+          .processInstanceId(processInstance.getId())
+          .singleResult();
+
+      assertThat(task.getBusinessStatus()).isEqualTo(expectedStatus);
+      assertThat(historyService.createHistoricTaskInstanceQuery()
+          .taskId(task.getId())
+          .singleResult()
+          .getBusinessStatus()).isEqualTo(expectedStatus);
+    } finally {
+      repositoryService.deleteDeployment(deploymentId, true);
+    }
+  }
+
+  protected String deployBusinessStatusProcess(String namespacePrefix, String namespaceUri, String status) {
+    String process = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+            xmlns:%s="%s" targetNamespace="Examples">
+          <process id="businessStatusProcess" isExecutable="true">
+            <startEvent id="start" />
+            <sequenceFlow id="flow1" sourceRef="start" targetRef="task" />
+            <userTask id="task" %s:businessStatus="%s" />
+            <sequenceFlow id="flow2" sourceRef="task" targetRef="end" />
+            <endEvent id="end" />
+          </process>
+        </definitions>
+        """.formatted(namespacePrefix, namespaceUri, namespacePrefix, status);
+    return repositoryService.createDeployment()
+        .addString("businessStatusProcess.bpmn", process)
+        .deploy()
+        .getId();
   }
 
   protected void assertBusinessStatus(String taskId, String expectedStatus) {

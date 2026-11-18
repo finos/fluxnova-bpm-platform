@@ -41,7 +41,6 @@ import org.finos.fluxnova.bpm.engine.delegate.DelegateTask;
 import org.finos.fluxnova.bpm.engine.delegate.Expression;
 import org.finos.fluxnova.bpm.engine.delegate.TaskListener;
 import org.finos.fluxnova.bpm.engine.exception.NotFoundException;
-import org.finos.fluxnova.bpm.engine.exception.NotValidException;
 import org.finos.fluxnova.bpm.engine.exception.NullValueException;
 import org.finos.fluxnova.bpm.engine.form.FluxnovaFormRef;
 import org.finos.fluxnova.bpm.engine.history.UserOperationLogEntry;
@@ -907,7 +906,9 @@ public class TaskEntity extends AbstractVariableScope implements Task, DelegateT
     ensureTaskActive();
     if (businessStatus != null) {
       businessStatus = businessStatus.trim();
-      ensureNotEmpty(NotValidException.class, "businessStatus", businessStatus);
+      if (businessStatus.isEmpty()) {
+        businessStatus = null;
+      }
     }
     registerCommandContextCloseListener();
     propertyChanged(BUSINESS_STATUS, this.businessStatus, businessStatus);

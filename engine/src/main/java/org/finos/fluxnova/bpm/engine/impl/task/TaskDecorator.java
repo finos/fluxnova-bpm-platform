@@ -59,8 +59,17 @@ public class TaskDecorator {
     initializeTaskFollowUpDate(task, variableScope);
     // priority
     initializeTaskPriority(task, variableScope);
+    // business status
+    initializeTaskBusinessStatus(task);
     // assignments
     initializeTaskAssignments(task, variableScope);
+  }
+
+  protected void initializeTaskBusinessStatus(TaskEntity task) {
+    String businessStatus = taskDefinition.getBusinessStatus();
+    if (businessStatus != null) {
+      task.setBusinessStatus(businessStatus);
+    }
   }
 
   protected void initializeTaskName(TaskEntity task, VariableScope variableScope) {

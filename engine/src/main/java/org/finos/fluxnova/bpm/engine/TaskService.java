@@ -27,7 +27,6 @@ import org.finos.fluxnova.bpm.engine.authorization.ProcessDefinitionPermissions;
 import org.finos.fluxnova.bpm.engine.authorization.Resources;
 import org.finos.fluxnova.bpm.engine.authorization.TaskPermissions;
 import org.finos.fluxnova.bpm.engine.exception.NotFoundException;
-import org.finos.fluxnova.bpm.engine.exception.NotValidException;
 import org.finos.fluxnova.bpm.engine.exception.NullValueException;
 import org.finos.fluxnova.bpm.engine.history.UserOperationLogEntry;
 import org.finos.fluxnova.bpm.engine.history.UserOperationLogQuery;
@@ -532,14 +531,13 @@ public interface TaskService {
 
   /**
    * Sets or updates the business status of the task (e.g. Approved, Rejected, IGO, NIGO).
-   * Passing {@code null} removes the business status. Non-null values are trimmed.
-   * Empty or whitespace-only values are rejected.
+   * Passing {@code null}, an empty value, or a whitespace-only value removes the business status.
+   * Other values are trimmed.
    * The change is recorded in the user operation log with the previous and new value.
    *
    * @param taskId         id of the task, not null
    * @param businessStatus the new business status, or {@code null} to remove it
    * @throws NullValueException     in case the taskId is null.
-   * @throws NotValidException      when the business status is empty after trimming.
    * @throws NotFoundException      when the task doesn't exist.
    * @throws AuthorizationException If the user hasn't any of {@link Permissions#UPDATE}, {@link Permissions#TASK_ASSIGN} permissions on {@link Resources#TASK}
    *                                or no {@link Permissions#UPDATE_TASK}, {@link Permissions#TASK_ASSIGN} permissions on {@link Resources#PROCESS_DEFINITION}

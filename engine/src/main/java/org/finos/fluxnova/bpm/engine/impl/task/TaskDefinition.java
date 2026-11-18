@@ -45,6 +45,7 @@ public class TaskDefinition {
   protected Expression dueDateExpression;
   protected Expression followUpDateExpression;
   protected Expression priorityExpression;
+  protected String businessStatus;
 
   // form fields
   protected TaskFormHandler taskFormHandler;
@@ -108,6 +109,14 @@ public class TaskDefinition {
 
   public void setPriorityExpression(Expression priorityExpression) {
     this.priorityExpression = priorityExpression;
+  }
+
+  public String getBusinessStatus() {
+    return businessStatus;
+  }
+
+  public void setBusinessStatus(String businessStatus) {
+    this.businessStatus = businessStatus;
   }
 
   public TaskFormHandler getTaskFormHandler() {

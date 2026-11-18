@@ -17,9 +17,7 @@ import java.util.UUID;
 import kong.unirest.HttpResponse;
 import kong.unirest.Unirest;
 import org.finos.fluxnova.bpm.AbstractWebIntegrationTest;
-import org.finos.fluxnova.bpm.BpmPlatform;
-import org.finos.fluxnova.bpm.engine.TaskService;
-import org.finos.fluxnova.bpm.engine.task.Task;
+import kong.unirest.JsonNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,48 +33,50 @@ public class TaskBusinessStatusRestIT extends AbstractWebIntegrationTest {
     preventRaceConditions();
     createClient(getRestCtxPath());
 
-    TaskService taskService = BpmPlatform.getDefaultProcessEngine().getTaskService();
     taskId = UUID.randomUUID().toString();
-    Task task = taskService.newTask(taskId);
-    taskService.saveTask(task);
+    HttpResponse<String> response = Unirest.post(appBasePath + TASK_PATH + "/create")
+        .header("Accept", "application/json")
+        .header("Content-Type", "application/json")
+        .body(Collections.singletonMap("id", taskId))
+        .asString();
+    assertEquals(204, response.getStatus());
   }
 
   @AfterEach
   public void deleteTask() {
     if (taskId != null) {
-      BpmPlatform.getDefaultProcessEngine().getTaskService().deleteTask(taskId);
+      HttpResponse<String> response = Unirest.delete(appBasePath + TASK_PATH + "/" + taskId).asString();
+      assertEquals(204, response.getStatus());
       taskId = null;
     }
   }
 
   @Test
   public void shouldSetAndTrimBusinessStatusThroughRest() {
-    TaskService taskService = BpmPlatform.getDefaultProcessEngine().getTaskService();
     HttpResponse<String> response = updateBusinessStatus("  Approved  ");
 
     assertEquals(204, response.getStatus());
-    assertEquals("Approved", findTask(taskService).getBusinessStatus());
+    assertEquals("Approved", getBusinessStatus());
   }
 
   @Test
   public void shouldClearBusinessStatusThroughRest() {
-    TaskService taskService = BpmPlatform.getDefaultProcessEngine().getTaskService();
-    taskService.setBusinessStatus(taskId, "Approved");
+    updateBusinessStatus("Approved");
 
     HttpResponse<String> response = updateBusinessStatus(null);
 
     assertEquals(204, response.getStatus());
-    assertNull(findTask(taskService).getBusinessStatus());
+    assertNull(getBusinessStatus());
   }
 
   @Test
-  public void shouldReturnBadRequestForEmptyBusinessStatusWithoutChangingExistingValue() {
-    assertInvalidStatusIsRejectedAndExistingValuePreserved("");
+  public void shouldClearBusinessStatusForEmptyValueThroughRest() {
+    assertStatusIsClearedForValue("");
   }
 
   @Test
-  public void shouldReturnBadRequestForWhitespaceBusinessStatusWithoutChangingExistingValue() {
-    assertInvalidStatusIsRejectedAndExistingValuePreserved("   ");
+  public void shouldClearBusinessStatusForWhitespaceValueThroughRest() {
+    assertStatusIsClearedForValue("   ");
   }
 
   private String businessStatusUrl() {
@@ -92,17 +92,23 @@ public class TaskBusinessStatusRestIT extends AbstractWebIntegrationTest {
         .asString();
   }
 
-  private void assertInvalidStatusIsRejectedAndExistingValuePreserved(String invalidStatus) {
-    TaskService taskService = BpmPlatform.getDefaultProcessEngine().getTaskService();
-    taskService.setBusinessStatus(taskId, "Approved");
+  private void assertStatusIsClearedForValue(String emptyStatus) {
+    updateBusinessStatus("Approved");
 
-    HttpResponse<String> response = updateBusinessStatus(invalidStatus);
+    HttpResponse<String> response = updateBusinessStatus(emptyStatus);
 
-    assertEquals(400, response.getStatus());
-    assertEquals("Approved", findTask(taskService).getBusinessStatus());
+    assertEquals(204, response.getStatus());
+    assertNull(getBusinessStatus());
   }
 
-  private Task findTask(TaskService taskService) {
-    return taskService.createTaskQuery().taskId(taskId).singleResult();
+  private String getBusinessStatus() {
+    HttpResponse<JsonNode> response = Unirest.get(appBasePath + TASK_PATH + "/" + taskId)
+        .header("Accept", "application/json")
+        .asJson();
+    assertEquals(200, response.getStatus());
+    Object businessStatus = response.getBody().getObject().opt("businessStatus");
+    return businessStatus == null || response.getBody().getObject().isNull("businessStatus")
+        ? null
+        : businessStatus.toString();
   }
 }
