@@ -19,7 +19,6 @@ package org.finos.fluxnova.bpm.engine.task;
 import java.util.Date;
 
 import org.finos.fluxnova.bpm.engine.BadUserRequestException;
-import org.finos.fluxnova.bpm.engine.exception.NotValidException;
 import org.finos.fluxnova.bpm.engine.TaskService;
 import org.finos.fluxnova.bpm.engine.delegate.TaskListener;
 import org.finos.fluxnova.bpm.engine.form.FluxnovaFormRef;
@@ -219,13 +218,12 @@ public interface Task {
   String getBusinessStatus();
 
   /**
-   * Sets the business status of this task. Passing {@code null} removes the business status.
-   * Empty or whitespace-only values are rejected.
+   * Sets the business status of this task. Passing {@code null}, an empty value, or a whitespace-only value
+   * removes the business status. Other values are trimmed.
    * Changes are tracked and written to the user operation log when the task is saved
    * or the status is changed through {@link TaskService}.
    *
    * @param businessStatus the business status to set, or {@code null} to remove it
-   * @throws NotValidException when the business status is empty
    */
   void setBusinessStatus(String businessStatus);
 
