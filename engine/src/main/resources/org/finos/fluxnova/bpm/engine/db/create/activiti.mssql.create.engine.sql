@@ -66,7 +66,7 @@ create table ACT_GE_SCHEMA_LOG (
 );
 
 insert into ACT_GE_SCHEMA_LOG
-values ('0', CURRENT_TIMESTAMP, '3.1.1');
+values ('0', CURRENT_TIMESTAMP, '3.2.0');
 
 create table ACT_RE_DEPLOYMENT (
     ID_ nvarchar(64),

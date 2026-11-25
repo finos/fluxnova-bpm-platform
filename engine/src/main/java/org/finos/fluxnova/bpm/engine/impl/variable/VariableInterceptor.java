@@ -1,6 +1,7 @@
 package org.finos.fluxnova.bpm.engine.impl.variable;
 
 import org.finos.fluxnova.bpm.engine.history.HistoricVariableInstance;
+import org.finos.fluxnova.bpm.engine.history.HistoricVariableUpdate;
 import org.finos.fluxnova.bpm.engine.impl.core.variable.CoreVariableInstance;
 import org.finos.fluxnova.bpm.engine.runtime.VariableInstance;
 import org.finos.fluxnova.bpm.engine.variable.value.TypedValue;
@@ -27,6 +28,18 @@ public interface VariableInterceptor {
    * @return the intercepted typed value (may be null if filtered)
    */
   TypedValue interceptGetHistoricVariable(HistoricVariableInstance historicVariableInstance, TypedValue value);
+
+  /**
+   * Intercepts a historic variable update (history detail) read operation.
+   * The default implementation returns the value unchanged.
+   *
+   * @param historicVariableUpdate the historic variable update being read
+   * @param value the raw typed value
+   * @return the intercepted typed value (may be null if filtered)
+   */
+  default TypedValue interceptGetHistoricVariableUpdate(HistoricVariableUpdate historicVariableUpdate, TypedValue value) {
+    return value;
+  }
 
   /**
    * Intercepts a variable create operation.

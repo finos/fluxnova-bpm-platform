@@ -7,6 +7,7 @@ import java.util.Objects;
 import org.finos.fluxnova.bpm.engine.authorization.Resources;
 import org.finos.fluxnova.bpm.engine.authorization.VariablePermissions;
 import org.finos.fluxnova.bpm.engine.history.HistoricVariableInstance;
+import org.finos.fluxnova.bpm.engine.history.HistoricVariableUpdate;
 import org.finos.fluxnova.bpm.engine.impl.context.Context;
 import org.finos.fluxnova.bpm.engine.impl.core.variable.CoreVariableInstance;
 import org.finos.fluxnova.bpm.engine.impl.interceptor.CommandContext;
@@ -34,10 +35,19 @@ public class DefaultRestrictedVariableInterceptor implements VariableInterceptor
 
   @Override
   public TypedValue interceptGetHistoricVariable(HistoricVariableInstance historicVariableInstance, TypedValue value) {
+    return interceptGetHistoricValue(historicVariableInstance.isRestricted(), value);
+  }
+
+  @Override
+  public TypedValue interceptGetHistoricVariableUpdate(HistoricVariableUpdate historicVariableUpdate, TypedValue value) {
+    return interceptGetHistoricValue(historicVariableUpdate.isRestricted(), value);
+  }
+
+  protected TypedValue interceptGetHistoricValue(boolean restricted, TypedValue value) {
     if (InternalVariableContext.isInternalWrite() || InternalVariableContext.isInternalRead()) {
       return value;
     }
-    if (historicVariableInstance.isRestricted() && !isAuthorized(VariablePermissions.READ_HISTORY_RESTRICTED)) {
+    if (restricted && !isAuthorized(VariablePermissions.READ_HISTORY_RESTRICTED)) {
       return null;
     }
     return value;
