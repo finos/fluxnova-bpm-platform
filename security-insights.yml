@@ -16,7 +16,7 @@ project:
     - name: Fluxnova Maintainers
       primary: true
   documentation:
-    quickstart-guide: https://docs.fluxnova.finos.org/get-started/
+    quickstart-guide: https://docs.fluxnova.finos.org/manual/latest/get-started/ 
     detailed-guide: https://docs.fluxnova.finos.org/
     code-of-conduct: https://www.finos.org/code-of-conduct
     release-process: https://github.com/finos/fluxnova-bpm-platform/blob/main/RELEASE.md
