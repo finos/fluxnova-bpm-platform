@@ -66,6 +66,15 @@ public class DefaultRestrictedVariableInterceptor implements VariableInterceptor
 
     checkAuthorization(VariablePermissions.UPDATE_RESTRICTED, restricted);
 
+    // Restricting a previously unrestricted variable is equivalent to creating a restricted one,
+    // so it mirrors interceptCreateVariable (including its exemption for internal engine writes).
+    if (!restricted
+        && newValue != null
+        && newValue.isRestricted()
+        && !InternalVariableContext.isInternalWrite()) {
+      checkAuthorization(VariablePermissions.CREATE_RESTRICTED, true);
+    }
+
     // The restricted flag is taken at face value from the payload: callers (and their UI) are
     // responsible for explicitly re-asserting it on every update; it is not preserved implicitly.
     return newValue;
