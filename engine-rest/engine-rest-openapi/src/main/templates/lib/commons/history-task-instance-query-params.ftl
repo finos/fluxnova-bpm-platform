@@ -21,7 +21,8 @@
   '"caseDefinitionId"',
   '"caseInstanceId"',
   '"caseExecutionId"',
-  '"tenantId"'
+  '"tenantId"',
+  '"businessStatus"'
 ]>
 <#assign dateFormatDescription = "By [default](${docsUrl}/reference/rest/overview/date-format/),
                                   the date must have the format `yyyy-MM-dd'T'HH:mm:ss.SSSZ`,
@@ -142,6 +143,10 @@
   "taskAssignee": {
     "type": "string",
     "desc": "Restrict to tasks that the given user is assigned to."
+  },
+  "businessStatus": {
+    "type": "string",
+    "desc": "Restrict to tasks that have the given business status. The match is an exact, case-insensitive comparison."
   },
   "taskAssigneeLike": {
     "type": "string",

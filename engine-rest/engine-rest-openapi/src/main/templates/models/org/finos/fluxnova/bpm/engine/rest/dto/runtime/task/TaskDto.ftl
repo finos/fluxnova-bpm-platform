@@ -139,6 +139,11 @@
         desc = "If not `null`, the tenant id of the task." />
 
     <@lib.property
+        name = "businessStatus"
+        type = "string"
+        desc = "The business status of the task, e.g. `Approved` or `Rejected`. Returned as `null` when no business status is set." />
+
+    <@lib.property
         name = "taskState"
         type = "string"
         desc = "The task's state."

@@ -20,7 +20,7 @@
     <#include "/lib/commons/task-query-params.ftl" >
 
     <#assign sortByValues = [ '"instanceId"', '"caseInstanceId"', '"dueDate"', '"executionId"', '"caseExecutionId"',
-                              '"assignee"', '"created"', '"lastUpdated"', '"description"', '"id"', '"name"', '"nameCaseInsensitive"',
+                              '"assignee"', '"created"', '"lastUpdated"', '"businessStatus"', '"description"', '"id"', '"name"', '"nameCaseInsensitive"',
                               '"priority"', '"processVariable"', '"executionVariable"', '"taskVariable"',
                               '"caseExecutionVariable"', '"caseInstanceVariable"' ] >
     <#include "/lib/commons/sort-params.ftl" >

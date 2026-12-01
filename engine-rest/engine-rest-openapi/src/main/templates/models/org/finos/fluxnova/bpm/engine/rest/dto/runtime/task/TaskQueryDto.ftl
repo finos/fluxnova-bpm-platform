@@ -160,6 +160,12 @@
         desc = "Restrict to tasks that the given user is assigned to." />
   
     <@lib.property
+        name = "businessStatus"
+        type = "string"
+        desc = "Restrict to tasks that have the given business status. The match is an exact,
+                case-insensitive comparison." />
+
+    <@lib.property
         name = "assigneeExpression"
         type = "string"
         desc = "Restrict to tasks that the user described by the given expression is assigned to. See the
@@ -703,7 +709,7 @@
 
         <#assign last = true >
         <#assign sortByValues = [ '"instanceId"', '"caseInstanceId"', '"dueDate"', '"executionId"', '"caseExecutionId"',
-                                  '"assignee"', '"created"', '"lastUpdated"', '"followUpDate"', '"description"', '"id"', '"name"', '"nameCaseInsensitive"',
+                                  '"assignee"', '"created"', '"lastUpdated"', '"businessStatus"', '"followUpDate"', '"description"', '"id"', '"name"', '"nameCaseInsensitive"',
                                   '"priority"', '"processVariable"', '"executionVariable"', '"taskVariable"',
                                   '"caseExecutionVariable"', '"caseInstanceVariable"' ] >
         <#assign sortParamsDto = "SortTaskQueryParametersDto" >
