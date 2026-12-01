@@ -5,7 +5,7 @@
   <parent>
     <groupId>org.finos.fluxnova.bpm</groupId>
     <artifactId>fluxnova-bom-root</artifactId>
-    <version>3.1.0-SNAPSHOT</version>
+    <version>3.2.0-SNAPSHOT</version>
     <relativePath>../</relativePath>
   </parent>
 
@@ -36,11 +36,6 @@
       <dependency>
         <groupId>org.finos.fluxnova.bpm</groupId>
         <artifactId>fluxnova-engine-cdi</artifactId>
-        <version>${project.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.finos.fluxnova.bpm</groupId>
-        <artifactId>fluxnova-engine-cdi-jakarta</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
@@ -79,11 +74,6 @@
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>org.finos.fluxnova.bpm.javaee</groupId>
-        <artifactId>fluxnova-ejb-client-jakarta</artifactId>
-        <version>${project.version}</version>
-      </dependency>
-      <dependency>
         <groupId>org.finos.fluxnova.bpm.juel</groupId>
         <artifactId>fluxnova-juel</artifactId>
         <version>${project.version}</version>
@@ -115,12 +105,6 @@
         <classifier>classes</classifier>
       </dependency>
       <dependency>
-        <groupId>org.finos.fluxnova.bpm</groupId>
-        <artifactId>fluxnova-engine-rest-jakarta</artifactId>
-        <version>${project.version}</version>
-        <classifier>classes</classifier>
-      </dependency>
-      <dependency>
         <groupId>org.finos.fluxnova.bpm.webapp</groupId>
         <artifactId>fluxnova-webapp-webjar</artifactId>
         <version>${project.version}</version>
@@ -133,20 +117,7 @@
       </dependency>
       <dependency>
         <groupId>org.finos.fluxnova.bpm.webapp</groupId>
-        <artifactId>fluxnova-webapp-jakarta</artifactId>
-        <version>${project.version}</version>
-        <type>war</type>
-      </dependency>
-      <dependency>
-        <groupId>org.finos.fluxnova.bpm.webapp</groupId>
         <artifactId>fluxnova-webapp</artifactId>
-        <version>${project.version}</version>
-        <type>jar</type>
-        <classifier>classes</classifier>
-      </dependency>
-      <dependency>
-        <groupId>org.finos.fluxnova.bpm.webapp</groupId>
-        <artifactId>fluxnova-webapp-jakarta</artifactId>
         <version>${project.version}</version>
         <type>jar</type>
         <classifier>classes</classifier>

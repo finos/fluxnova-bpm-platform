@@ -5,7 +5,7 @@
   <parent>
     <groupId>org.finos.fluxnova.bpm.run</groupId>
     <artifactId>fluxnova-bpm-run-root</artifactId>
-    <version>3.1.0-SNAPSHOT</version>
+    <version>3.2.0-SNAPSHOT</version>
     <relativePath>..</relativePath>
   </parent>
 
@@ -52,6 +52,13 @@
     <dependency>
       <groupId>org.finos.fluxnova.bpm.springboot</groupId>
       <artifactId>fluxnova-bpm-spring-boot-starter-rest</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>com.nimbusds</groupId>
+      <artifactId>nimbus-jose-jwt</artifactId>
+      <version>${version.nimbus-jose-jwt}</version>
+      <optional>true</optional>
     </dependency>
 
     <dependency>
@@ -178,6 +185,50 @@
             <sun.net.http.allowRestrictedHeaders>true</sun.net.http.allowRestrictedHeaders>
           </systemPropertyVariables>
         </configuration>
+      </plugin>
+
+      <!-- Generates the self-signed test keystore at build time instead of committing a
+           binary keystore.p12 fixture to version control (see OSPS-QA-05.02). -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>generate-test-keystore</id>
+            <phase>generate-test-resources</phase>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <target>
+                <mkdir dir="${project.build.testOutputDirectory}" />
+                <delete file="${project.build.testOutputDirectory}/keystore.p12" quiet="true" />
+                <exec executable="keytool" failonerror="true">
+                  <arg value="-genkeypair" />
+                  <arg value="-noprompt" />
+                  <arg value="-alias" />
+                  <arg value="fluxnova" />
+                  <arg value="-dname" />
+                  <arg value="CN=localhost, OU=Unknown, O=Unknown, L=Unknown, ST=Unknown, C=Unknown" />
+                  <arg value="-keyalg" />
+                  <arg value="RSA" />
+                  <arg value="-keysize" />
+                  <arg value="2048" />
+                  <arg value="-validity" />
+                  <arg value="36500" />
+                  <arg value="-keystore" />
+                  <arg value="${project.build.testOutputDirectory}/keystore.p12" />
+                  <arg value="-storetype" />
+                  <arg value="PKCS12" />
+                  <arg value="-storepass" />
+                  <arg value="fluxnova" />
+                  <arg value="-keypass" />
+                  <arg value="fluxnova" />
+                </exec>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

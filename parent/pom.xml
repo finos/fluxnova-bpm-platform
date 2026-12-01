@@ -4,7 +4,7 @@
   <parent>
     <groupId>org.finos.fluxnova.bpm</groupId>
     <artifactId>fluxnova-root</artifactId>
-    <version>3.1.0-SNAPSHOT</version>
+    <version>3.2.0-SNAPSHOT</version>
     <relativePath>../</relativePath>
   </parent>
 
@@ -18,9 +18,9 @@
   </description>
 
   <properties>
-    <version.quarkus>3.27.0</version.quarkus>
-    <version.spring.framework>7.0.7</version.spring.framework>
-    <version.spring-boot>4.0.5</version.spring-boot>
+    <version.quarkus>3.40.1.1</version.quarkus>
+    <version.spring.framework>7.0.8</version.spring.framework>
+    <version.spring-boot>4.1.2</version.spring-boot>
     <version.resteasy>3.15.6.Final</version.resteasy>
     <version.jersey2>3.1.11</version.jersey2>
     <!-- use minimum version of resteasy and jersey -->
@@ -64,12 +64,6 @@
     <version.bouncycastle>1.47</version.bouncycastle>
 
     <!-- application servers -->
-    <version.wildfly>37.0.0.Final</version.wildfly>
-    <version.wildfly.core>31.0.3.Final</version.wildfly.core>
-
-    <version.wildfly26>26.0.1.Final</version.wildfly26>
-    <version.wildfly26.core>18.0.4.Final</version.wildfly26.core>
-
     <version.tomcat>11.0.22</version.tomcat>
 
     <version.arquillian>1.1.10.Final</version.arquillian>
@@ -259,7 +253,7 @@
         <plugin>
           <groupId>org.codehaus.cargo</groupId>
           <artifactId>cargo-maven3-plugin</artifactId>
-          <version>1.10.20</version>
+          <version>1.10.27</version>
         </plugin>
         <plugin>
           <groupId>net.kennychua</groupId>
@@ -301,22 +295,6 @@
             </additionalJOptions>
             <doctitle>Camunda Platform Javadocs ${project.version}</doctitle>
             <windowtitle>Camunda Platform Javadocs ${project.version}</windowtitle>
-          </configuration>
-        </plugin>
-
-        <plugin>
-          <groupId>org.eclipse.transformer</groupId>
-          <artifactId>transformer-maven-plugin</artifactId>
-          <version>0.5.0</version>
-          <configuration>
-            <rules>
-              <jakartaDefaults>true</jakartaDefaults>
-              <renames>
-                <rename>jar:file:${org.finos.fluxnova.bpm:fluxnova-engine:jar}!/META-INF/jakarta-renames.properties</rename>
-                <rename>jar:file:${org.finos.fluxnova.bpm:fluxnova-engine:jar}!/META-INF/fluxnova-renames.properties</rename>
-              </renames>
-            </rules>
-            <classifier>jakarta</classifier>
           </configuration>
         </plugin>
 

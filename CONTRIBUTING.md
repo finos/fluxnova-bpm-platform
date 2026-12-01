@@ -11,6 +11,7 @@ Please also see our [Governance guidelines](https://github.com/finos/fluxnova-bp
 * [Build from source](#build-from-source)
 * [Create a pull request](#create-a-pull-request)
 * [Contribution checklist](#contribution-checklist)
+* [Binary files](#binary-files)
 * [Contributor License Agreement (CLA)](#contributor-license-agreement-cla)
 * [Commit message conventions](#commit-message-conventions)
 * [License headers](#license-headers)
@@ -46,10 +47,10 @@ Try to apply our best practices for creating issues:
 You can contribute code that fixes bugs and/or implements features. Here is how it works:
 
 1. Select an issue that you would like to work on. Have a look at [our Project Board](https://github.com/orgs/finos/projects/116) or the issues lists for the individual projects, e.g.  [Fluxnova-BPM-Platform Issues](https://github.com/finos/fluxnova-bpm-platform/issues) if you need inspiration. Be aware that some of the issues need good knowledge of the surrounding code.
-1. [Create a fork of the project](https://github.com/finos/fluxnova-bpm-platform/fork) to contribute from. Create a feature branch in your fork to hold your changes.
-1. Check your code changes against our [contribution checklist](#contribution-checklist)
+2. [Create a fork of the project](https://github.com/finos/fluxnova-bpm-platform/fork) to contribute from. Create a feature branch in your fork to hold your changes.
+3. Check your code changes against our [contribution checklist](#contribution-checklist)
     1. For large changes, open a draft PR before you have finished your implementation to get feedback.
-1. [Create a pull request](https://github.com/finos/fluxnova-bpm-platform/pulls). 
+4. [Create a pull request](https://github.com/finos/fluxnova-bpm-platform/pulls). 
 
 ## Browse our issues
 
@@ -60,12 +61,6 @@ You can find the [full list of FINOS hosted Fluxnova projects here](https://gith
 
 ### Building Fluxnova BPM Platform Locally
 
-#### Important Note
-
-Currently, not all Fluxnova packages on FINOS are public. To build `fluxnova-bpm-platform`, you must first clone and build
-all dependent repositories locally. Once all packages are public, you will be able to build `fluxnova-bpm-platform` directly
-without building dependencies locally.
-
 #### Build Prerequisites
 
 * Java 17+
@@ -74,27 +69,7 @@ without building dependencies locally.
 
 #### Build Order and Steps
 
-1. **Clone and Build `fluxnova-release-parent` Repository**
-
-   This repository contains the parent POM used by other Fluxnova projects.
-
-   ```bash
-   git clone https://github.com/finos/fluxnova-release-parent
-   cd fluxnova-release-parent
-   mvn clean install -o
-   ```
-
-2. **Clone and Build `fluxnova-bpm-release-parent` Repository**
-
-   This repository is the next-level parent POM, used by downstream projects.
-
-   ```bash
-   git clone https://github.com/finos/fluxnova-bpm-release-parent
-   cd fluxnova-bpm-release-parent
-   mvn clean install -o
-   ```
-
-3. **Clone and Build `fluxnova-feel-scala` Repository**
+1. **Clone and Build `fluxnova-feel-scala` Repository**
 
    This repository is a dependency for `fluxnova-bpm-platform`.
 
@@ -108,7 +83,7 @@ without building dependencies locally.
    mvn clean install -o
    ```
 
-4. **Clone and Build `fluxnova-bpm-platform` Repository**
+2. **Clone and Build `fluxnova-bpm-platform` Repository**
 
    Finally, build the main project. You can skip tests or run them as needed.
 
@@ -170,85 +145,17 @@ The `fluxnova-bpm-platform` project uses GitHub Actions for automated CI/CD on F
 5. **Download Dependencies:**  
    Resolves and downloads all Maven dependencies and plugins.
 6. **Build and Deploy:**  
-   Builds the project and deploys artifacts to GitHub Packages.
+   Builds the project and deploys artifacts to maven central.
 7. **Run Tests:**  
    Runs unit and integration tests in separate jobs.
 
-#### Deployment to GitHub Packages
-
-The deployment of artifacts to GitHub Packages is configured in the root `pom.xml` using the `<distributionManagement>` and `<repositories>` tags.
-
-* **`<distributionManagement>`**:  
-  Specifies where Maven should deploy release and snapshot artifacts. For this project, both releases and snapshots are deployed to GitHub Packages.
-
-* **`<repositories>`**:  
-  Lists the Maven repositories (including GitHub Packages for all Fluxnova dependencies) from which dependencies are resolved during the build.
-
-Example configuration in the root `pom.xml`:
-
-```xml
-<repositories>
-  <repository>
-    <id>fluxnova-bpm-platform</id>
-    <url>https://maven.pkg.github.com/finos/fluxnova-bpm-platform</url>
-    <snapshots>
-      <enabled>true</enabled>
-    </snapshots>
-  </repository>
-  <repository>
-    <id>fluxnova-feel-scala</id>
-    <url>https://maven.pkg.github.com/finos/fluxnova-feel-scala</url>
-    <snapshots>
-      <enabled>true</enabled>
-    </snapshots>
-  </repository>
-  <repository>
-    <id>fluxnova-bpm-release-parent</id>
-    <url>https://maven.pkg.github.com/finos/fluxnova-bpm-release-parent</url>
-    <snapshots>
-      <enabled>true</enabled>
-    </snapshots>
-  </repository>
-  <repository>
-    <id>fluxnova-release-parent</id>
-    <url>https://maven.pkg.github.com/finos/fluxnova-release-parent</url>
-    <snapshots>
-      <enabled>true</enabled>
-    </snapshots>
-  </repository>
-</repositories>
-
-<distributionManagement>
-<repository>
-   <id>fluxnova-bpm-platform</id>
-   <name>GitHub Fluxnova Maven Packages</name>
-   <url>https://maven.pkg.github.com/finos/fluxnova-bpm-platform</url>
-</repository>
-<snapshotRepository>
-   <id>fluxnova-bpm-platform</id>
-   <name>GitHub Fluxnova Maven Packages</name>
-   <url>https://maven.pkg.github.com/finos/fluxnova-bpm-platform</url>
-</snapshotRepository>
-</distributionManagement>
-```
 
 An entire repository can then be built by running `mvn clean install` in the root directory.
 This will build all sub modules and execute unit tests.
 Furthermore, you can restrict the build to just the module you are changing by running the same command in the corresponding directory.
 Check the repository's or module's README for additional module-specific instructions.
 The `webapps` module requires NodeJS.
-You can exclude building them by running `mvn clean install -pl '!webapps,!webapps/assembly,!webapps/assembly-jakarta'`.
-
-#### Dependency Management
-
-When building on GitHub Actions, you do **not** need to build dependent projects locally. All dependencies are already
-built and published to GitHub Packages from their respective repositories. The workflow uses the `GH_TOKEN` (a GitHub Personal Access Token)
-to access these packages securely.
-
-#### Viewing Packages
-
-* Go to the [Packages](https://github.com/orgs/finos/packages?tab=packages&q=org.fluxnova) section of the repository on GitHub to view published artifacts.
-* These packages can be used as dependencies in other projects via GitHub Packages.
+You can exclude building them by running `mvn clean install -pl '!webapps,!webapps/assembly'`.
 
 
 ### Running Fluxnova BPM Platform
@@ -294,10 +201,10 @@ In order to show us your code, you can create a pull request on Github. Do this 
 A pull request can be submitted as follows: 
 
 1. [Fork the Fluxnova repository](https://docs.github.com/en/github/getting-started-with-github/fork-a-repo) you are contributing to
-1. Commit and push your changes to a branch in your fork
-1. [Submit a Pull Request to the Fluxnova repository](https://docs.github.com/en/github/collaborating-with-issues-and-pull-requests/creating-a-pull-request-from-a-fork). As the *base* branch (the one that you contribute to), select `main`. This should also be the default in the Github UI.
+2. Commit and push your changes to a branch in your fork
+3. [Submit a Pull Request to the Fluxnova repository](https://docs.github.com/en/github/collaborating-with-issues-and-pull-requests/creating-a-pull-request-from-a-fork). As the *base* branch (the one that you contribute to), select `main`. This should also be the default in the Github UI.
 
-1. In the pull request description, reference the github issue that your pull request addresses.
+4. In the pull request description, reference the github issue that your pull request addresses.
 
 ## Contribution checklist
 
@@ -306,13 +213,37 @@ Before submitting your pull request for code review, please go through the follo
 1. Is your code formatted according to our code style guidelines?
     * Java: Please check our [Java Code Style Guidelines](https://github.com/camunda/camunda-bpm-platform/wiki/Coding-Style-Java). You can also import [our template and settings files](https://github.com/finos/fluxnova-bpm-platform/tree/master/settings) into your IDE before you start coding.
     * Javascript: Your code is automatically formatted whenever you commit.
-1. Is your code covered by unit tests?
+2. Is your code covered by unit tests?
     * Ask us if you are not sure where to write the tests or what kind of tests you should write.
     * Java: Please follow our [testing best practices](https://github.com/camunda/camunda-bpm-platform/wiki/Testing-Best-Practices-Java).
     * Have a look at other tests in the same module for how it works.
     * In rare cases, it is not feasible to write an automated test. Please ask us if you think that is the case for your contribution.
-1. Do your commits follow our [commit message conventions](#commit-message-conventions)?
-1. Does your code use the [correct license headers](#license-headers)?
+3. Do your commits follow our [commit message conventions](#commit-message-conventions)?
+4. Does your code use the [correct license headers](#license-headers)? 
+5. Does your contribution comply with our [binary files policy](#binary-files)?
+
+## Binary files
+
+To keep the repository reviewable and free of generated/compiled artifacts (see
+[OpenSSF Security Baseline OSPS-QA-05.01 and OSPS-QA-05.02](https://www.bestpractices.dev/en)),
+only the following binary asset types MAY be committed to version control:
+
+* Images: `.png`, `.jpg`, `.jpeg`, `.gif`, `.ico`
+* Fonts: `.otf`, `.ttf`, `.woff`, `.woff2`, `.eot`
+* Example documents: `.pdf` (used only as static example input/output fixtures)
+
+The following MUST NOT be committed, and must instead be generated at build time or test
+time (e.g. via `keytool`, the `maven-antrun-plugin`, or by zipping/packaging sources that
+are themselves committed as plain, reviewable files):
+
+* Compiled/generated executables and archives: `.jar`, `.class`, `.war`, `.ear`, `.zip`
+  (including vendor-specific archive formats such as Signavio `.sgx` exports)
+* Keystores and other cryptographic material: `.p12`, `.jks`, `.pfx`, `.pem` (unless they
+  are public, non-sensitive test fixtures that are themselves generated at build/test time)
+* Any other unreviewable, non-text binary artifact not listed above
+
+If your contribution requires a new binary file, please check with the maintainers first
+whether the asset type should be added to the allow-list above.
 
 ## Contributor License Agreement (CLA)
 
