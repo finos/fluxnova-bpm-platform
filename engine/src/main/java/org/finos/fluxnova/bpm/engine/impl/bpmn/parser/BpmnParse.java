@@ -90,6 +90,7 @@ import org.finos.fluxnova.bpm.engine.impl.bpmn.listener.ClassDelegateExecutionLi
 import org.finos.fluxnova.bpm.engine.impl.bpmn.listener.DelegateExpressionExecutionListener;
 import org.finos.fluxnova.bpm.engine.impl.bpmn.listener.ExpressionExecutionListener;
 import org.finos.fluxnova.bpm.engine.impl.bpmn.listener.ScriptExecutionListener;
+import org.finos.fluxnova.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
 import org.finos.fluxnova.bpm.engine.impl.context.Context;
 import org.finos.fluxnova.bpm.engine.impl.core.model.BaseCallableElement;
 import org.finos.fluxnova.bpm.engine.impl.core.model.BaseCallableElement.CallableElementBinding;
@@ -2267,6 +2268,23 @@ public class BpmnParse extends Parse {
   }
 
   /**
+   * @return true if the given service task type is registered by a plugin via
+   *   {@code ProcessEngineConfigurationImpl#getCustomServiceTaskTypes()} (case-insensitive)
+   */
+  protected boolean isCustomServiceTaskType(String type) {
+    ProcessEngineConfigurationImpl configuration = Context.getProcessEngineConfiguration();
+    if (configuration == null || configuration.getCustomServiceTaskTypes() == null) {
+      return false;
+    }
+    for (String customType : configuration.getCustomServiceTaskTypes()) {
+      if (customType != null && customType.equalsIgnoreCase(type)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
    * @param elementName
    * @param serviceTaskElement the element that contains the camunda service task definition
    *   (e.g. camunda:class attributes)
@@ -2295,9 +2313,9 @@ public class BpmnParse extends Parse {
         parseShellServiceTask(activity, serviceTaskElement, parseFieldDeclarations(serviceTaskElement));
       } else if (type.equalsIgnoreCase("external")) {
         parseExternalServiceTask(activity, serviceTaskElement, camundaPropertiesElement);
-      } else if (type.equalsIgnoreCase("a2a-remote")) {
-        // No-op: behaviour intentionally left null.
-        // A custom ProcessEnginePlugin parse listener will set the ActivityBehavior.
+      } else if (isCustomServiceTaskType(type)) {
+        // No-op: behavior intentionally left unset.
+        // A BpmnParseListener registered by the claiming ProcessEnginePlugin sets the ActivityBehavior.
       } else {
         addError("Invalid usage of type attribute on " + elementName + ": '" + type + "'", serviceTaskElement);
       }
