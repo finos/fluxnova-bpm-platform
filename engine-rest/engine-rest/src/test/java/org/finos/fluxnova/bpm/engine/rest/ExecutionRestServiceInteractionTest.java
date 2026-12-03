@@ -254,6 +254,21 @@ public class ExecutionRestServiceInteractionTest extends AbstractRestServiceTest
   }
 
   @Test
+  public void testTriggerAdHocActivitiesThrowsBadUserRequestException() {
+    doThrow(new BadUserRequestException("activityIds is empty")).when(runtimeServiceMock)
+      .triggerAdHocActivities(anyString(), any(), any());
+
+    Map<String, Object> payload = new HashMap<>();
+    payload.put("activities", new ArrayList<>());
+
+    given().pathParam("id", MockProvider.EXAMPLE_EXECUTION_ID).contentType(ContentType.JSON).body(payload)
+      .then().expect().statusCode(Status.BAD_REQUEST.getStatusCode()).contentType(ContentType.JSON)
+      .body("type", equalTo(InvalidRequestException.class.getSimpleName()))
+      .body("message", equalTo("Cannot trigger ad-hoc activities for execution " + MockProvider.EXAMPLE_EXECUTION_ID + ": activityIds is empty"))
+      .when().post(TRIGGER_AD_HOC_ACTIVITIES_URL);
+  }
+
+  @Test
   public void testTriggerAdHocActivitiesWithNotSupportedVariableType() {
     Map<String, Object> instruction = new HashMap<>();
     instruction.put("activityId", "taskA");
