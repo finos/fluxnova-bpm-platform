@@ -140,12 +140,10 @@ public class TemplateParser {
 
       if (explicitDocsVersion != null && !explicitDocsVersion.trim().isEmpty()) {
         templateData.put("docsVersion", explicitDocsVersion.trim());
-      } else if (version.contains("alpha")) {
-        templateData.put("docsVersion", "latest");
       } else {
-        String baseVersion = version.replaceFirst("-.*$", "");
-        int lastDot = baseVersion.lastIndexOf(".");
-        String majorMinor = lastDot > 0 ? baseVersion.substring(0, lastDot) : baseVersion;
+        String baseVersion = version.replaceFirst("[-+].*$", "");
+        String[] parts = baseVersion.split("\\.");
+        String majorMinor = parts.length >= 2 ? parts[0] + "." + parts[1] : baseVersion;
         templateData.put("docsVersion", majorMinor);
       }
     } else {
