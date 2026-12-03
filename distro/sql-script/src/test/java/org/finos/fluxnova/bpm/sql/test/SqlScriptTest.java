@@ -216,7 +216,7 @@ public class SqlScriptTest {
 
     // then
     assertThat(queryStrings("SELECT ID FROM DATABASECHANGELOG WHERE EXECTYPE = 'MARK_RAN'"))
-        .contains("1.0.0-baseline", "1.0-to-2.0", "2.0-to-3.0", "3.0-to-3.1");
+        .contains("1.0.0-baseline", "1.0-to-2.0", "2.0-to-3.0", "3.0-to-3.1", "3.1-to-3.2");
 
     DatabaseSnapshot snapshotAfter = createCurrentDatabaseSnapshot();
     DiffResult diffResult = databaseDiffer.compare(snapshotBefore, snapshotAfter, new CompareControl());
