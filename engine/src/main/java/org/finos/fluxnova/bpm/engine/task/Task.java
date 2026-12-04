@@ -220,8 +220,6 @@ public interface Task {
   /**
    * Sets the business status of this task. Passing {@code null}, an empty value, or a whitespace-only value
    * removes the business status. Other values are trimmed.
-   * Changes are tracked and written to the user operation log when the task is saved
-   * or the status is changed through {@link TaskService}.
    *
    * @param businessStatus the business status to set, or {@code null} to remove it
    */

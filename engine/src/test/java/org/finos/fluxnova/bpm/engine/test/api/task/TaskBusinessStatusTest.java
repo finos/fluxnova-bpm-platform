@@ -46,6 +46,26 @@ public class TaskBusinessStatusTest extends PluggableProcessEngineTest {
   }
 
   @Test
+  public void shouldCreateStandaloneTaskWithBusinessStatusAndLogCreation() {
+    Task task = taskService.newTask();
+    task.setBusinessStatus("  Approved  ");
+    try {
+      taskService.saveTask(task);
+      assertBusinessStatus(task.getId(), "Approved");
+
+      List<UserOperationLogEntry> entries = historyService.createUserOperationLogQuery()
+          .taskId(task.getId())
+          .operationType(UserOperationLogEntry.OPERATION_TYPE_CREATE)
+          .property(BUSINESS_STATUS)
+          .list();
+      assertThat(entries).hasSize(1);
+      assertOperation(entries.get(0), null, "Approved");
+    } finally {
+      taskService.deleteTask(task.getId(), true);
+    }
+  }
+
+  @Test
   @Deployment(resources = ONE_TASK_PROCESS)
   public void shouldSetUpdateAndRemoveBusinessStatusAndLogEachChange() {
     Task task = startOneTaskProcess();
@@ -75,6 +95,31 @@ public class TaskBusinessStatusTest extends PluggableProcessEngineTest {
     taskService.saveTask(task);
 
     assertBusinessStatus(task.getId(), "IGO");
+  }
+
+  @Test
+  @Deployment(resources = ONE_TASK_PROCESS)
+  public void shouldLogBusinessStatusChangesThroughSaveTaskAsUpdates() {
+    Task task = startOneTaskProcess();
+    task.setBusinessStatus("  Approved  ");
+    taskService.saveTask(task);
+    assertBusinessStatus(task.getId(), "Approved");
+
+    task = taskService.createTaskQuery().taskId(task.getId()).singleResult();
+    task.setBusinessStatus(" ");
+    taskService.saveTask(task);
+    assertBusinessStatus(task.getId(), null);
+
+    List<UserOperationLogEntry> entries = historyService.createUserOperationLogQuery()
+        .taskId(task.getId())
+        .operationType(UserOperationLogEntry.OPERATION_TYPE_UPDATE)
+        .property(BUSINESS_STATUS)
+        .orderByTimestamp()
+        .asc()
+        .list();
+    assertThat(entries).hasSize(2);
+    assertOperation(entries.get(0), null, "Approved");
+    assertOperation(entries.get(1), "Approved", null);
   }
 
   @Test

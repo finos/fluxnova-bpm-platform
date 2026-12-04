@@ -5,8 +5,7 @@
       id = "setBusinessStatus"
       tag = "Task"
       summary = "Set Business Status"
-      desc = "Sets, updates or removes the business status of a task. The change is recorded in the
-              user operation log.
+      desc = "Sets, updates or removes the business status of a task.
 
               Leading and trailing whitespace of the value is removed. A `null`, empty or
               whitespace-only `businessStatus` removes the business status." />

@@ -71,6 +71,7 @@ public class HalTask extends HalResource<HalTask> {
 
   private String id;
   private String name;
+  private String businessStatus;
   private String assignee;
   private Date created;
   private Date due;
@@ -110,6 +111,7 @@ public class HalTask extends HalResource<HalTask> {
     // task state
     dto.id = task.getId();
     dto.name = task.getName();
+    dto.businessStatus = task.getBusinessStatus();
     dto.assignee = task.getAssignee();
     dto.created = task.getCreateTime();
     dto.due = task.getDueDate();
@@ -160,6 +162,10 @@ public class HalTask extends HalResource<HalTask> {
 
   public String getName() {
     return name;
+  }
+
+  public String getBusinessStatus() {
+    return businessStatus;
   }
 
   public String getAssignee() {

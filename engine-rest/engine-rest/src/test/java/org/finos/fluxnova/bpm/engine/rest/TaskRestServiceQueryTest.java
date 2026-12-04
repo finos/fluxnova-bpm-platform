@@ -303,6 +303,7 @@ public class TaskRestServiceQueryTest extends AbstractRestServiceTest {
 
     Map<String, Object> taskObject = instances.get(0);
 
+    assertEquals(MockProvider.EXAMPLE_TASK_BUSINESS_STATUS, taskObject.get("businessStatus"));
     String returnedTaskName = (String) taskObject.get("name");
     String returnedId = (String) taskObject.get("id");
     String returnedAssignee = (String) taskObject.get("assignee");

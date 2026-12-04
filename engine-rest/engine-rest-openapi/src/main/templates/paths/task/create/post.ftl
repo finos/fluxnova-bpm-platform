@@ -15,6 +15,7 @@
                      "value": {
                        "id": "aTaskId",
                        "name": "My Task",
+                       "businessStatus": "Approved",
                        "description": "This have to be done very urgent",
                        "priority": 30,
                        "assignee": "peter",

@@ -141,7 +141,9 @@
     <@lib.property
         name = "businessStatus"
         type = "string"
-        desc = "The business status of the task, e.g. `Approved` or `Rejected`. Returned as `null` when no business status is set." />
+        desc = "The business status of the task, e.g. `Approved` or `Rejected`. Returned as `null` when no business status is set.
+                When creating a task, this property is optional; when updating a task, omitting it preserves the current value.
+                A `null`, empty or whitespace-only value clears the status. Other values are trimmed." />
 
     <@lib.property
         name = "taskState"

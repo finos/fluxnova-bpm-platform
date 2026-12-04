@@ -590,6 +590,7 @@ public class TaskRestServiceInteractionTest extends
             .then().expect().statusCode(Status.OK.getStatusCode())
             .body("id", equalTo(EXAMPLE_TASK_ID))
             .body("name", equalTo(MockProvider.EXAMPLE_TASK_NAME))
+            .body("businessStatus", equalTo(EXAMPLE_TASK_BUSINESS_STATUS))
             .body("assignee", equalTo(MockProvider.EXAMPLE_TASK_ASSIGNEE_NAME))
             .body("created", equalTo(MockProvider.EXAMPLE_TASK_CREATE_TIME))
             .body("due", equalTo(MockProvider.EXAMPLE_TASK_DUE_DATE))
@@ -1040,6 +1041,7 @@ public class TaskRestServiceInteractionTest extends
     json.put("parentTaskId", "aParentTaskId");
     json.put("caseInstanceId", "aCaseInstanceId");
     json.put("tenantId", MockProvider.EXAMPLE_TENANT_ID);
+    json.put("businessStatus", "  Approved  ");
 
     Task newTask = mock(Task.class);
     when(taskServiceMock.newTask(anyString())).thenReturn(newTask);
@@ -1065,6 +1067,7 @@ public class TaskRestServiceInteractionTest extends
     verify(newTask).setParentTaskId((String) json.get("parentTaskId"));
     verify(newTask).setCaseInstanceId((String) json.get("caseInstanceId"));
     verify(newTask).setTenantId((String) json.get("tenantId"));
+    verify(newTask).setBusinessStatus("  Approved  ");
     verify(taskServiceMock).saveTask(newTask);
   }
 
@@ -1103,6 +1106,22 @@ public class TaskRestServiceInteractionTest extends
     verify(newTask).setParentTaskId((String) json.get("parentTaskId"));
     verify(newTask).setCaseInstanceId(null);
     verify(newTask).setTenantId(null);
+    verify(newTask, never()).setBusinessStatus(any());
+    verify(taskServiceMock).saveTask(newTask);
+  }
+
+  @Test
+  public void testPostCreateTaskWithNullBusinessStatus() {
+    Map<String, Object> json = new HashMap<>();
+    json.put("businessStatus", null);
+    Task newTask = mock(Task.class);
+    when(taskServiceMock.newTask(any())).thenReturn(newTask);
+
+    given().body(json).contentType(ContentType.JSON)
+      .expect().statusCode(Status.NO_CONTENT.getStatusCode())
+      .when().post(TASK_CREATE_URL);
+
+    verify(newTask).setBusinessStatus(null);
     verify(taskServiceMock).saveTask(newTask);
   }
 
@@ -3594,6 +3613,33 @@ public class TaskRestServiceInteractionTest extends
     verify(mockTask).setParentTaskId((String) json.get("parentTaskId"));
     verify(mockTask).setCaseInstanceId(null);
     verify(mockTask).setTenantId(null);
+    verify(mockTask, never()).setBusinessStatus(any());
+    verify(taskServiceMock).saveTask(mockTask);
+  }
+
+  @Test
+  public void testPutUpdateTaskBusinessStatus() {
+    Map<String, Object> json = new HashMap<>();
+    json.put("businessStatus", "  Approved  ");
+
+    given().pathParam("id", EXAMPLE_TASK_ID).body(json).contentType(ContentType.JSON)
+      .expect().statusCode(Status.NO_CONTENT.getStatusCode())
+      .when().put(SINGLE_TASK_URL);
+
+    verify(mockTask).setBusinessStatus("  Approved  ");
+    verify(taskServiceMock).saveTask(mockTask);
+  }
+
+  @Test
+  public void testPutUpdateTaskClearBusinessStatus() {
+    Map<String, Object> json = new HashMap<>();
+    json.put("businessStatus", null);
+
+    given().pathParam("id", EXAMPLE_TASK_ID).body(json).contentType(ContentType.JSON)
+      .expect().statusCode(Status.NO_CONTENT.getStatusCode())
+      .when().put(SINGLE_TASK_URL);
+
+    verify(mockTask).setBusinessStatus(null);
     verify(taskServiceMock).saveTask(mockTask);
   }
 

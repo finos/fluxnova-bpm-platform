@@ -59,6 +59,8 @@ public class TaskDto {
    */
   private String taskState;
   private String businessStatus;
+  // Distinguishes an explicitly null business status from an omitted property.
+  private boolean businessStatusProvided;
 
   public TaskDto() {
   }
@@ -263,6 +265,7 @@ public class TaskDto {
 
   public void setBusinessStatus(String businessStatus) {
     this.businessStatus = businessStatus;
+    this.businessStatusProvided = true;
   }
 
   public static TaskDto fromEntity(Task task) {
@@ -334,6 +337,9 @@ public class TaskDto {
     task.setParentTaskId(getParentTaskId());
     task.setCaseInstanceId(getCaseInstanceId());
     task.setTenantId(getTenantId());
+    if (businessStatusProvided) {
+      task.setBusinessStatus(businessStatus);
+    }
   }
 
 }
