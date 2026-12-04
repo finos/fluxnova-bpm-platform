@@ -551,10 +551,13 @@ public class LdapIdentityProviderSession implements ReadOnlyIdentityProvider {
         continue;
       }
       if (part.endsWith(",")) {
-        part = part.substring(part.length() - 2, part.length() - 1);
+        part = part.substring(0, part.length() - 1);
       }
       if (part.startsWith(",")) {
         part = part.substring(1);
+      }
+      if (part.length() == 0) {
+        continue;
       }
       String currentDn = resultDn.toString();
       if (!currentDn.endsWith(",") && currentDn.length() > 0) {
