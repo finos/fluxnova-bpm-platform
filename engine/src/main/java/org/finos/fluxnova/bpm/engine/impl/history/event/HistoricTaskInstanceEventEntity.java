@@ -30,6 +30,7 @@ public class HistoricTaskInstanceEventEntity extends HistoricScopeInstanceEvent 
   protected String owner;
   protected String name;
   protected String description;
+  protected String businessStatus;
   protected Date dueDate;
   protected Date followUpDate;
   protected int priority;
@@ -80,6 +81,14 @@ public class HistoricTaskInstanceEventEntity extends HistoricScopeInstanceEvent 
 
   public void setDescription(String description) {
     this.description = description;
+  }
+
+  public String getBusinessStatus() {
+    return businessStatus;
+  }
+
+  public void setBusinessStatus(String businessStatus) {
+    this.businessStatus = businessStatus;
   }
 
   public Date getDueDate() {
@@ -173,6 +182,7 @@ public class HistoricTaskInstanceEventEntity extends HistoricScopeInstanceEvent 
            + ", assignee=" + assignee
            + ", owner=" + owner
            + ", name=" + name
+           + ", businessStatus=" + businessStatus
            + ", description=" + description
            + ", dueDate=" + dueDate
            + ", followUpDate=" + followUpDate

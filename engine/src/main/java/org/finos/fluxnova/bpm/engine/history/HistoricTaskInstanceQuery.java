@@ -129,6 +129,12 @@ public interface HistoricTaskInstanceQuery  extends Query<HistoricTaskInstanceQu
   HistoricTaskInstanceQuery taskDescriptionLike(String taskDescriptionLike);
 
   /**
+   * Only select historic task instances with the given business status.
+   * The comparison is case-insensitive.
+   */
+  HistoricTaskInstanceQuery taskBusinessStatus(String businessStatus);
+
+  /**
    * Only select historic task instances with the given task definition key.
    * @see Task#getTaskDefinitionKey()
    */
@@ -416,6 +422,9 @@ public interface HistoricTaskInstanceQuery  extends Query<HistoricTaskInstanceQu
 
   /** Order by task description (needs to be followed by {@link #asc()} or {@link #desc()}). */
   HistoricTaskInstanceQuery orderByTaskDescription();
+
+  /** Order by task business status (needs to be followed by {@link #asc()} or {@link #desc()}). */
+  HistoricTaskInstanceQuery orderByTaskBusinessStatus();
 
   /** Order by task assignee (needs to be followed by {@link #asc()} or {@link #desc()}). */
   HistoricTaskInstanceQuery orderByTaskAssignee();

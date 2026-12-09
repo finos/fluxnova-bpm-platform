@@ -31,6 +31,7 @@ public interface HistoricTaskInstanceQueryProperty {
   public static final QueryProperty ACTIVITY_INSTANCE_ID = new QueryPropertyImpl("ACT_INST_ID_");
   public static final QueryProperty TASK_NAME = new QueryPropertyImpl("NAME_");
   public static final QueryProperty TASK_DESCRIPTION = new QueryPropertyImpl("DESCRIPTION_");
+  public static final QueryProperty BUSINESS_STATUS = new QueryPropertyImpl("BUSINESS_STATUS_");
   public static final QueryProperty TASK_ASSIGNEE = new QueryPropertyImpl("ASSIGNEE_");
   public static final QueryProperty TASK_OWNER = new QueryPropertyImpl("OWNER_");
   public static final QueryProperty TASK_DEFINITION_KEY = new QueryPropertyImpl("TASK_DEF_KEY_");
