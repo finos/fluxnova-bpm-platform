@@ -612,7 +612,7 @@ public class ManagementServiceImpl extends ServiceImpl implements ManagementServ
 
   @Override
   public void setOverridingJobPriorityForJobDefinition(String jobDefinitionId, long priority, boolean cascade) {
-    commandExecutor.execute(new SetJobDefinitionPriorityCmd(jobDefinitionId, priority, true));
+    commandExecutor.execute(new SetJobDefinitionPriorityCmd(jobDefinitionId, priority, cascade));
   }
 
   @Override
