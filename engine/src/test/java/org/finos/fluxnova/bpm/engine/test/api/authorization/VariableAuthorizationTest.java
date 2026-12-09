@@ -10,11 +10,11 @@ import static org.finos.fluxnova.bpm.engine.authorization.VariablePermissions.CR
 import static org.finos.fluxnova.bpm.engine.authorization.VariablePermissions.DELETE_RESTRICTED;
 import static org.finos.fluxnova.bpm.engine.authorization.VariablePermissions.READ_RESTRICTED;
 import static org.finos.fluxnova.bpm.engine.authorization.VariablePermissions.UPDATE_RESTRICTED;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Arrays;
 import java.util.List;
@@ -27,7 +27,7 @@ import org.finos.fluxnova.bpm.engine.test.Deployment;
 import org.finos.fluxnova.bpm.engine.variable.VariableMap;
 import org.finos.fluxnova.bpm.engine.variable.VariableOptions;
 import org.finos.fluxnova.bpm.engine.variable.Variables;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests for Resources.VARIABLE and VariablePermissions.
@@ -127,6 +127,26 @@ public class VariableAuthorizationTest extends AuthorizationTest {
     } catch (AuthorizationException e) {
       testRule.assertTextPresent(UPDATE_RESTRICTED.getName(), e.getMessage());
     }
+
+    assertRestrictedVariableUnchanged();
+  }
+
+  @Test
+  @Deployment(resources = ONE_TASK_PROCESS)
+  public void testUnrestrictSameValueDeniedWithOnlyReadRestricted() {
+    String processInstanceId = createProcessInstanceWithRestrictedVariable();
+    createGrantAuthorization(PROCESS_INSTANCE, ANY, userId, ALL);
+    createGrantAuthorization(VARIABLE, ANY, userId, READ_RESTRICTED);
+
+    // resubmitting the same value without the restricted flag is not a no-op
+    try {
+      runtimeService.setVariable(processInstanceId, RESTRICTED_VARIABLE_NAME, RESTRICTED_VARIABLE_VALUE);
+      fail("Should throw AuthorizationException");
+    } catch (AuthorizationException e) {
+      testRule.assertTextPresent(UPDATE_RESTRICTED.getName(), e.getMessage());
+    }
+
+    assertRestrictedVariableUnchanged();
   }
 
   @Test
@@ -139,6 +159,49 @@ public class VariableAuthorizationTest extends AuthorizationTest {
     runtimeService.setVariable(processInstanceId, RESTRICTED_VARIABLE_NAME, UPDATED_VARIABLE_VALUE);
 
     assertEquals(UPDATED_VARIABLE_VALUE, runtimeService.getVariable(processInstanceId, RESTRICTED_VARIABLE_NAME));
+  }
+
+  @Test
+  @Deployment(resources = ONE_TASK_PROCESS)
+  public void testRestrictExistingVariableDenied() {
+    String processInstanceId = startProcessInstanceByKey(PROCESS_KEY).getId();
+    createGrantAuthorization(PROCESS_INSTANCE, ANY, userId, ALL);
+    createGrantAuthorization(VARIABLE, ANY, userId, UPDATE_RESTRICTED, READ_RESTRICTED);
+    runtimeService.setVariable(processInstanceId, PUBLIC_VARIABLE_NAME, PUBLIC_VARIABLE_VALUE);
+
+    try {
+      runtimeService.setVariable(
+          processInstanceId,
+          PUBLIC_VARIABLE_NAME,
+          Variables.stringValue(UPDATED_VARIABLE_VALUE, VariableOptions.options(false, true)));
+      fail("Should throw AuthorizationException");
+    } catch (AuthorizationException e) {
+      testRule.assertTextPresent(CREATE_RESTRICTED.getName(), e.getMessage());
+    }
+
+    VariableInstance variableInstance =
+        runtimeService.createVariableInstanceQuery().variableName(PUBLIC_VARIABLE_NAME).singleResult();
+    assertEquals(PUBLIC_VARIABLE_VALUE, variableInstance.getValue());
+    assertFalse(variableInstance.isRestricted());
+  }
+
+  @Test
+  @Deployment(resources = ONE_TASK_PROCESS)
+  public void testRestrictExistingVariableAllowed() {
+    String processInstanceId = startProcessInstanceByKey(PROCESS_KEY).getId();
+    createGrantAuthorization(PROCESS_INSTANCE, ANY, userId, ALL);
+    createGrantAuthorization(VARIABLE, ANY, userId, CREATE_RESTRICTED, READ_RESTRICTED);
+    runtimeService.setVariable(processInstanceId, PUBLIC_VARIABLE_NAME, PUBLIC_VARIABLE_VALUE);
+
+    runtimeService.setVariable(
+        processInstanceId,
+        PUBLIC_VARIABLE_NAME,
+        Variables.stringValue(UPDATED_VARIABLE_VALUE, VariableOptions.options(false, true)));
+
+    VariableInstance variableInstance =
+        runtimeService.createVariableInstanceQuery().variableName(PUBLIC_VARIABLE_NAME).singleResult();
+    assertEquals(UPDATED_VARIABLE_VALUE, variableInstance.getValue());
+    assertTrue(variableInstance.isRestricted());
   }
 
   @Test
@@ -387,5 +450,12 @@ public class VariableAuthorizationTest extends AuthorizationTest {
           Variables.stringValue(RESTRICTED_VARIABLE_VALUE, VariableOptions.options(false, true)));
       return processInstanceId;
     });
+  }
+
+  protected void assertRestrictedVariableUnchanged() {
+    VariableInstance variableInstance = runWithoutAuthorization(() ->
+        runtimeService.createVariableInstanceQuery().variableName(RESTRICTED_VARIABLE_NAME).singleResult());
+    assertEquals(RESTRICTED_VARIABLE_VALUE, variableInstance.getValue());
+    assertTrue(variableInstance.isRestricted());
   }
 }
