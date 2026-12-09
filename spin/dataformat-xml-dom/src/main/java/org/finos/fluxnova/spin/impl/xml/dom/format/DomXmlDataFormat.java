@@ -36,6 +36,12 @@ import org.w3c.dom.Attr;
 import org.w3c.dom.Element;
 
 /**
+ * DOM-based XML data format.
+ * <p>
+ * Unless the caller supplies a {@link TransformerFactory} through the constructor or setter,
+ * Spin configures its default transformer factory to enable secure processing and restrict
+ * external DTD and stylesheet access where supported.
+ *
  * @author Daniel Meyer
  */
 public class DomXmlDataFormat implements DataFormat<SpinXmlElement> {
@@ -64,6 +70,12 @@ public class DomXmlDataFormat implements DataFormat<SpinXmlElement> {
   protected TransformerFactory transformerFactory;
 
   /**
+   * the TransformerFactory created by {@link #defaultTransformerFactory()}, or null if the caller supplied one
+   * to the constructor
+   */
+  private final TransformerFactory spinCreatedTransformerFactory;
+
+  /**
    * the JaxBContextProvider instance used by this writer.
    */
   protected JaxBContextProvider jaxBContextProvider;
@@ -78,32 +90,80 @@ public class DomXmlDataFormat implements DataFormat<SpinXmlElement> {
 
   protected InputStream formattingConfiguration;
 
+  /**
+   * Creates a data format with the default configuration.
+   *
+   * @param name the name of the data format
+   */
   public DomXmlDataFormat(String name) {
     this(name, defaultDocumentBuilderFactory());
   }
 
+  /**
+   * Creates a data format with document builder configuration properties.
+   *
+   * @param name the name of the data format
+   * @param configurationProperties the document builder configuration properties
+   */
   public DomXmlDataFormat(String name, Map<String, Object> configurationProperties) {
     this(name, configurableDocumentBuilderFactory(configurationProperties));
   }
 
+  /**
+   * Creates a data format with the specified JAXB context provider.
+   *
+   * @param name the name of the data format
+   * @param contextProvider the provider of JAXB contexts
+   */
   public DomXmlDataFormat(String name, JaxBContextProvider contextProvider) {
     this(name, defaultDocumentBuilderFactory(), contextProvider);
   }
 
+  /**
+   * Creates a data format with the specified document builder factory and JAXB context provider.
+   *
+   * @param name the name of the data format
+   * @param documentBuilderFactory the factory used to parse XML
+   * @param contextProvider the provider of JAXB contexts
+   */
   public DomXmlDataFormat(String name,
                           DocumentBuilderFactory documentBuilderFactory,
                           JaxBContextProvider contextProvider) {
-    this(name, documentBuilderFactory, defaultTransformerFactory(), contextProvider);
+    this(name, documentBuilderFactory, defaultTransformerFactory(), contextProvider, true);
   }
 
+  /**
+   * Creates a data format with the specified document builder factory.
+   *
+   * @param name the name of the data format
+   * @param documentBuilderFactory the factory used to parse XML
+   */
   public DomXmlDataFormat(String name, DocumentBuilderFactory documentBuilderFactory) {
-    this(name, documentBuilderFactory, defaultTransformerFactory(), defaultJaxBContextProvider());
+    this(name, documentBuilderFactory, defaultTransformerFactory(), defaultJaxBContextProvider(), true);
   }
 
+  /**
+   * Creates a data format with a caller-supplied {@link TransformerFactory}.
+   * The factory is used as configured: Spin does not apply its secure processing
+   * settings to it, so the caller is responsible for its security configuration.
+   *
+   * @param name the name of the data format
+   * @param documentBuilderFactory the factory used to parse XML
+   * @param transformerFactory the factory used to write XML
+   * @param contextProvider the provider of JAXB contexts
+   */
   public DomXmlDataFormat(String name,
                           DocumentBuilderFactory documentBuilderFactory,
                           TransformerFactory transformerFactory,
                           JaxBContextProvider contextProvider) {
+    this(name, documentBuilderFactory, transformerFactory, contextProvider, false);
+  }
+
+  private DomXmlDataFormat(String name,
+                           DocumentBuilderFactory documentBuilderFactory,
+                           TransformerFactory transformerFactory,
+                           JaxBContextProvider contextProvider,
+                           boolean createdBySpin) {
     this.name = name;
     this.documentBuilderFactory = documentBuilderFactory;
     this.prettyPrint = true;
@@ -112,6 +172,7 @@ public class DomXmlDataFormat implements DataFormat<SpinXmlElement> {
     LOG.usingDocumentBuilderFactory(documentBuilderFactory.getClass().getName());
 
     this.transformerFactory = transformerFactory;
+    this.spinCreatedTransformerFactory = createdBySpin ? transformerFactory : null;
 
     this.jaxBContextProvider = contextProvider;
     init();
@@ -165,8 +226,30 @@ public class DomXmlDataFormat implements DataFormat<SpinXmlElement> {
     return documentBuilderFactory;
   }
 
+  /**
+   * Returns the {@link TransformerFactory} used by the writer.
+   * <p>
+   * If this is the default factory, {@link XMLConstants#FEATURE_SECURE_PROCESSING},
+   * {@link XMLConstants#ACCESS_EXTERNAL_DTD} and {@link XMLConstants#ACCESS_EXTERNAL_STYLESHEET}
+   * are re-applied before each write. Changes made to them on the returned factory are reset at
+   * the next write, but they do apply to stylesheets compiled before that write, for example
+   * through {@link #setFormattingConfiguration(InputStream)}.
+   *
+   * @return the factory used to write XML
+   */
   public TransformerFactory getTransformerFactory() {
     return transformerFactory;
+  }
+
+  /**
+   * Tells whether the given {@link TransformerFactory} is the default factory this data format created.
+   *
+   * @param transformerFactory the factory to check
+   * @return true if this data format created the factory and may configure it; false for any other factory,
+   *         including one supplied by the caller or by a subclass, which Spin leaves unchanged
+   */
+  boolean isSpinCreatedTransformerFactory(TransformerFactory transformerFactory) {
+    return transformerFactory != null && transformerFactory == spinCreatedTransformerFactory;
   }
 
   public JaxBContextProvider getJaxBContextProvider() {
@@ -177,6 +260,13 @@ public class DomXmlDataFormat implements DataFormat<SpinXmlElement> {
     this.documentBuilderFactory = documentBuilderFactory;
   }
 
+  /**
+   * Sets the {@link TransformerFactory} used to write XML.
+   * Spin applies its secure processing settings only to the default factory it created;
+   * any other factory is used as configured, so the caller is responsible for its security configuration.
+   *
+   * @param transformerFactory the factory used to write XML
+   */
   public void setTransformerFactory(TransformerFactory transformerFactory) {
     this.transformerFactory = transformerFactory;
     this.writer.reloadFormattingTemplates();
