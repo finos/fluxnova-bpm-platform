@@ -34,6 +34,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -874,6 +875,15 @@ public abstract class ProcessEngineConfigurationImpl extends ProcessEngineConfig
   protected long logEntriesPerSyncOperationLimit = 1L;
 
   protected boolean disableStrictCallActivityValidation = false;
+
+  /**
+   * Service task type values ({@code camunda:type} / {@code fluxnova:type}) that a
+   * {@link org.finos.fluxnova.bpm.engine.impl.cfg.ProcessEnginePlugin} claims.
+   * For these types the BPMN parser leaves the ActivityBehavior unset and expects a
+   * {@link org.finos.fluxnova.bpm.engine.impl.bpmn.parser.BpmnParseListener} registered by the
+   * plugin to set it. Comparison is case-insensitive.
+   */
+  protected Set<String> customServiceTaskTypes = new HashSet<>();
 
   protected boolean isBpmnStacktraceVerbose = false;
 
@@ -4849,6 +4859,24 @@ public abstract class ProcessEngineConfigurationImpl extends ProcessEngineConfig
 
   public void setDisableStrictCallActivityValidation(boolean disableStrictCallActivityValidation) {
     this.disableStrictCallActivityValidation = disableStrictCallActivityValidation;
+  }
+
+  /**
+   * @return the service task types claimed by plugins; never {@code null}
+   * @see #customServiceTaskTypes
+   */
+  public Set<String> getCustomServiceTaskTypes() {
+    return customServiceTaskTypes;
+  }
+
+  /**
+   * @param customServiceTaskTypes the service task types claimed by plugins;
+   *   {@code null} is treated as an empty set
+   * @see #customServiceTaskTypes
+   */
+  public ProcessEngineConfigurationImpl setCustomServiceTaskTypes(Set<String> customServiceTaskTypes) {
+    this.customServiceTaskTypes = customServiceTaskTypes != null ? customServiceTaskTypes : new HashSet<>();
+    return this;
   }
 
   public String getHistoryCleanupBatchWindowStartTime() {
