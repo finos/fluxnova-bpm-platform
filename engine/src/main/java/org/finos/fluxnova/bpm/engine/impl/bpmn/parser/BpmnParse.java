@@ -954,6 +954,13 @@ public class BpmnParse extends Parse {
    */
   public void parseStartEvents(Element parentElement, ScopeImpl scope) {
     List<Element> startEventElements = parentElement.elements("startEvent");
+    if (ActivityTypes.SUB_PROCESS_AD_HOC.equals(parentElement.getTagName())) {
+      for (Element startEventElement : startEventElements) {
+        ActivityImpl startEventActivity = createActivityOnScope(startEventElement, scope);
+        addError("startEvent is not allowed inside adHocSubProcess", startEventElement, startEventActivity.getId());
+      }
+      return;
+    }
     List<ActivityImpl> startEventActivities = new ArrayList<>();
     if (startEventElements.size() > 0) {
       for (Element startEventElement : startEventElements) {
