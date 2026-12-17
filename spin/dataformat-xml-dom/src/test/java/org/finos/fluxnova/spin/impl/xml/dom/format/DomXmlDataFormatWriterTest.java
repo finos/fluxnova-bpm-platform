@@ -26,6 +26,11 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.TransformerConfigurationException;
+import javax.xml.transform.TransformerFactory;
 import org.finos.fluxnova.spin.DataFormats;
 import org.finos.fluxnova.spin.SpinFactory;
 import org.finos.fluxnova.spin.spi.DataFormat;
@@ -204,6 +209,63 @@ public class DomXmlDataFormatWriterTest {
 
     // then
     assertThat(spinXmlElement.toString()).isEqualTo(expectedXml);
+  }
+
+  @Test
+  public void write_shouldReapplySecuritySettings_whenFactoryIsSpinCreated() throws Exception {
+    DomXmlDataFormat dataFormat = new DomXmlDataFormat(DataFormats.XML_DATAFORMAT_NAME);
+    TransformerFactory transformerFactory = dataFormat.getTransformerFactory();
+    SpinXmlElement spinXml = SpinFactory.INSTANCE.createSpin(xml, dataFormat);
+
+    loosenSecuritySettings(transformerFactory);
+    dataFormat.setPrettyPrint(false);
+
+    assertThat(new String(serializeValue(spinXml), StandardCharsets.UTF_8)).isEqualTo(xml);
+    assertSecuritySettingsApplied(transformerFactory);
+
+    loosenSecuritySettings(transformerFactory);
+    dataFormat.setPrettyPrint(true);
+
+    assertThat(new String(serializeValue(spinXml), StandardCharsets.UTF_8)).isEqualTo(getExpectedFormattedXML());
+    assertSecuritySettingsApplied(transformerFactory);
+  }
+
+  @Test
+  public void write_shouldLeaveCallerSuppliedFactoryUnchanged() throws Exception {
+    TransformerFactory customTransformerFactory = TransformerFactory.newInstance();
+    loosenSecuritySettings(customTransformerFactory);
+    DomXmlDataFormat dataFormat = new DomXmlDataFormat(
+        DataFormats.XML_DATAFORMAT_NAME,
+        DocumentBuilderFactory.newInstance(),
+        customTransformerFactory,
+        DomXmlDataFormat.defaultJaxBContextProvider());
+    SpinXmlElement spinXml = SpinFactory.INSTANCE.createSpin(xml, dataFormat);
+
+    assertThat(new String(serializeValue(spinXml), StandardCharsets.UTF_8)).isEqualTo(getExpectedFormattedXML());
+    assertCallerSettingsUnchanged(customTransformerFactory);
+
+    dataFormat.setPrettyPrint(false);
+    assertThat(new String(serializeValue(spinXml), StandardCharsets.UTF_8)).isEqualTo(xml);
+    assertCallerSettingsUnchanged(customTransformerFactory);
+  }
+
+  private static void loosenSecuritySettings(TransformerFactory transformerFactory)
+      throws TransformerConfigurationException {
+    transformerFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, false);
+    transformerFactory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "all");
+    transformerFactory.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "all");
+  }
+
+  private static void assertSecuritySettingsApplied(TransformerFactory transformerFactory) {
+    assertThat(transformerFactory.getFeature(XMLConstants.FEATURE_SECURE_PROCESSING)).isTrue();
+    assertThat(transformerFactory.getAttribute(XMLConstants.ACCESS_EXTERNAL_DTD)).isEqualTo("");
+    assertThat(transformerFactory.getAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET)).isEqualTo("");
+  }
+
+  private static void assertCallerSettingsUnchanged(TransformerFactory transformerFactory) {
+    assertThat(transformerFactory.getFeature(XMLConstants.FEATURE_SECURE_PROCESSING)).isFalse();
+    assertThat(transformerFactory.getAttribute(XMLConstants.ACCESS_EXTERNAL_DTD)).isEqualTo("all");
+    assertThat(transformerFactory.getAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET)).isEqualTo("all");
   }
 
   /**

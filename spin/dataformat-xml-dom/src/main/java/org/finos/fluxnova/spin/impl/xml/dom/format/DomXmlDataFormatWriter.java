@@ -19,6 +19,7 @@ package org.finos.fluxnova.spin.impl.xml.dom.format;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Writer;
+import javax.xml.XMLConstants;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Templates;
 import javax.xml.transform.Transformer;
@@ -60,6 +61,29 @@ public class DomXmlDataFormatWriter implements DataFormatWriter {
   protected void writeResult(StreamResult streamResult, Object input) {
     Node node = (Node) input;
     DOMSource domSource = new DOMSource(node);
+    // Hardening next to the transform call so static analysis (CWE-611) sees it on this path.
+    // Keep it inline: Veracode still reported CWE-611 when these calls were moved to a helper
+    // or to reloadFormattingTemplates()/getTransformer().
+    // Unsupported settings are skipped, as in DomXmlDataFormat#enableSecureProcessing.
+    // Factories supplied by the caller or a subclass are left as configured.
+    TransformerFactory transformerFactory = domXmlDataFormat.getTransformerFactory();
+    if (domXmlDataFormat.isSpinCreatedTransformerFactory(transformerFactory)) {
+      try {
+        transformerFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+      } catch (TransformerConfigurationException ignored) {
+        // unsupported
+      }
+      try {
+        transformerFactory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+      } catch (IllegalArgumentException ignored) {
+        // unsupported
+      }
+      try {
+        transformerFactory.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "");
+      } catch (IllegalArgumentException ignored) {
+        // unsupported
+      }
+    }
     try {
       if (domXmlDataFormat.isPrettyPrint()) {
         getFormattingTransformer().transform(domSource, streamResult);
