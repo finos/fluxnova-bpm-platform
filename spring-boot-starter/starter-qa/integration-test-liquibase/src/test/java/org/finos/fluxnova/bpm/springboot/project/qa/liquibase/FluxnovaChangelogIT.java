@@ -51,10 +51,11 @@ public class FluxnovaChangelogIT {
             "1.0.0-baseline", "1.0.0-tag",
             "1.0-to-2.0", "2.0.0-tag",
             "2.0-to-3.0", "3.0.0-tag",
-            "3.0-to-3.1", "3.1.0-tag");
+            "3.0-to-3.1", "3.1.0-tag",
+            "3.1-to-3.2", "3.2.0-tag");
 
     assertThat(jdbcTemplate.queryForList("SELECT VERSION_ FROM ACT_GE_SCHEMA_LOG", String.class))
-        .contains("1.0.0", "2.0.0", "3.0.0", "3.1.0");
+        .contains("1.0.0", "2.0.0", "3.0.0", "3.1.0", "3.2.0");
   }
 
   /** Confirms Liquibase takes precedence over engine-managed schema updates. */
