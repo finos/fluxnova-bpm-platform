@@ -105,6 +105,47 @@ public class JobDefinitionPriorityTest extends PluggableProcessEngineTest {
     assertEquals(52, newJob.getPriority());
   }
 
+  @Deployment(resources = "org/finos/fluxnova/bpm/engine/test/api/mgmt/asyncTaskProcess.bpmn20.xml")
+  @Test
+  public void testSetJobDefinitionPriorityWithExplicitCascadeFalse() {
+    // given a process instance with a job with default priority and a corresponding job definition
+    ProcessInstance instance = runtimeService.createProcessInstanceByKey("asyncTaskProcess")
+      .startBeforeActivity("task")
+      .execute();
+
+    Job job = managementService.createJobQuery().singleResult();
+    JobDefinition jobDefinition = managementService.createJobDefinitionQuery()
+      .jobDefinitionId(job.getJobDefinitionId()).singleResult();
+
+    // first set the job definition's priority with cascade=true
+    managementService.setOverridingJobPriorityForJobDefinition(jobDefinition.getId(), 20, true);
+
+    // then the existing job's priority has changed
+    Job jobAfterCascade = managementService.createJobQuery().singleResult();
+    assertEquals(20, jobAfterCascade.getPriority());
+
+    // then set the job definition's priority again, this time explicitly
+    // passing cascade=false 
+    managementService.setOverridingJobPriorityForJobDefinition(jobDefinition.getId(), 40, false);
+
+    // then the job definition's priority value has changed
+    JobDefinition updatedDefinition = managementService.createJobDefinitionQuery()
+        .jobDefinitionId(jobDefinition.getId()).singleResult();
+    assertEquals(40, (long) updatedDefinition.getOverridingJobPriority());
+
+    // but the existing job's priority must remain unchanged (still 20), since cascade=false
+    Job updatedExistingJob = managementService.createJobQuery().singleResult();
+    assertEquals(20, updatedExistingJob.getPriority());
+
+    // and a new job of that definition receives the updated priority
+    runtimeService.createProcessInstanceModification(instance.getId())
+      .startBeforeActivity("task")
+      .execute();
+
+    Job newJob = getJobThatIsNot(updatedExistingJob);
+    assertEquals(40, newJob.getPriority());
+  }
+
   @Deployment(resources = "org/finos/fluxnova/bpm/engine/test/api/mgmt/jobPrioProcess.bpmn20.xml")
   @Test
   public void testSetJobDefinitionPriorityOverridesBpmnPriority() {
