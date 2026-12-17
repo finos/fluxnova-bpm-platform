@@ -1,13 +1,13 @@
 # Fluxnova - The open source BPMN platform
 [![FINOS - Incubating](https://cdn.jsdelivr.net/gh/finos/contrib-toolbox@master/images/badge-incubating.svg)](https://community.finos.org/docs/governance/Software-Projects/stages/incubating)
 [![Build CI](https://github.com/finos/fluxnova-bpm-platform/actions/workflows/build.yaml/badge.svg?branch=main&event=push)](https://github.com/finos/fluxnova-bpm-platform/actions/workflows/build.yaml?query=branch%3Amain)
-[![Manual latest](https://img.shields.io/badge/manual-latest-brown.svg)](https://docs.fluxnova.finos.org/)
+[![Manual latest](https://img.shields.io/badge/manual-latest-brown.svg)](https://docs.fluxnova.finos.org/manual/latest/)
 [![License](https://img.shields.io/github/license/finos/fluxnova-bpm-platform?color=blue&logo=apache)](https://github.com/finos/fluxnova-bpm-platform/blob/main/LICENSE)
 
 Fluxnova is a flexible framework for workflow and process automation. Its core is a native BPMN 2.0 process engine that runs inside the Java Virtual Machine. It can be embedded inside any Java application and any Runtime Container. It integrates with Java EE 6 and is a perfect match for the Spring Framework. On top of the process engine, you can choose from a stack of tools for human workflow management, operations and monitoring.
 
 - Web Site: https://fluxnova.finos.org/
-- Getting Started: https://docs.fluxnova.finos.org/get-started/
+- Getting Started: https://docs.fluxnova.finos.org/manual/latest/get-started/
 - User Forum: https://github.com/finos/fluxnova-bpm-platform/discussions
 - Issue Tracker: https://github.com/finos/fluxnova-bpm-platform/issues
 - Contribution Guidelines: https://github.com/finos/fluxnova-bpm-platform/blob/main/CONTRIBUTING.md
