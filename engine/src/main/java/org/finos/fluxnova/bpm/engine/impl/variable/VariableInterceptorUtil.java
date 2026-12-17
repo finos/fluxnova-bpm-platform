@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Objects;
 
 import org.finos.fluxnova.bpm.engine.history.HistoricVariableInstance;
+import org.finos.fluxnova.bpm.engine.history.HistoricVariableUpdate;
 import org.finos.fluxnova.bpm.engine.impl.context.Context;
 import org.finos.fluxnova.bpm.engine.impl.core.variable.CoreVariableInstance;
 import org.finos.fluxnova.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
@@ -46,6 +47,24 @@ public class VariableInterceptorUtil {
     List<VariableInterceptor> interceptors = getInterceptors();
     for (VariableInterceptor interceptor : interceptors) {
       value = interceptor.interceptGetHistoricVariable(historicVariableInstance, value);
+      if (value == null) {
+        return null;
+      }
+    }
+    return value;
+  }
+
+  /**
+   * Intercepts a historic variable update (history detail) read operation through all configured interceptors.
+   *
+   * @param historicVariableUpdate the historic variable update being read
+   * @param value the raw typed value
+   * @return the intercepted typed value (may be null if filtered)
+   */
+  public static TypedValue interceptGetHistoricVariableUpdate(HistoricVariableUpdate historicVariableUpdate, TypedValue value) {
+    List<VariableInterceptor> interceptors = getInterceptors();
+    for (VariableInterceptor interceptor : interceptors) {
+      value = interceptor.interceptGetHistoricVariableUpdate(historicVariableUpdate, value);
       if (value == null) {
         return null;
       }

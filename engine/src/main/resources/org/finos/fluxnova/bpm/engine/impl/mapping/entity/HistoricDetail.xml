@@ -94,7 +94,8 @@
       TENANT_ID_,
       OPERATION_ID_,
       REMOVAL_TIME_,
-      INITIAL_
+      INITIAL_,
+      RESTRICTED_
     )
     values (
       #{id, jdbcType=VARCHAR},
@@ -124,7 +125,8 @@
       #{tenantId, jdbcType=VARCHAR},
       #{userOperationId, jdbcType=VARCHAR},
       #{removalTime, jdbcType=TIMESTAMP},
-      #{initial, jdbcType=BOOLEAN}
+      #{initial, jdbcType=BOOLEAN},
+      #{restricted, jdbcType=BOOLEAN}
     )
   </insert>
 
@@ -398,6 +400,7 @@
     <result property="textValue2" column="TEXT2_" jdbcType="VARCHAR" />
     <result property="longValue" column="LONG_" jdbcType="BIGINT" />
     <result property="removalTime" column="REMOVAL_TIME_" jdbcType="TIMESTAMP"/>
+    <result property="restricted" column="RESTRICTED_" jdbcType="BOOLEAN"/>
   </resultMap>
 
   <resultMap id="historicFormPropertyResultMap" extends="historicDetailResultMap" type="org.finos.fluxnova.bpm.engine.impl.persistence.entity.HistoricFormPropertyEntity">
@@ -546,6 +549,9 @@
       </if>
 
       <if test="authCheck.shouldPerformAuthorizatioCheck &amp;&amp; authCheck.authUserId != null">
+        <if test="authCheck.restrictedVariablePermissionCheck != null">
+          and <include refid="org.finos.fluxnova.bpm.engine.impl.persistence.entity.AuthorizationEntity.restrictedVariableFilter" /> = 1
+        </if>
         <choose>
           <when test="authCheck.isHistoricInstancePermissionsEnabled">
             <include refid="org.finos.fluxnova.bpm.engine.impl.persistence.entity.AuthorizationEntity.queryAuthorizationCheck"/>

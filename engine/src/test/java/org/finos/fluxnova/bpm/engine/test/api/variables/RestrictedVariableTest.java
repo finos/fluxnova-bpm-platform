@@ -1,9 +1,9 @@
 package org.finos.fluxnova.bpm.engine.test.api.variables;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.finos.fluxnova.bpm.engine.runtime.Execution;
 import org.finos.fluxnova.bpm.engine.runtime.VariableInstance;
@@ -12,8 +12,8 @@ import org.finos.fluxnova.bpm.engine.test.util.PluggableProcessEngineTest;
 import org.finos.fluxnova.bpm.engine.variable.VariableOptions;
 import org.finos.fluxnova.bpm.engine.variable.Variables;
 import org.finos.fluxnova.bpm.engine.variable.value.TypedValue;
-import org.junit.After;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * @author Yusuf
@@ -147,7 +147,7 @@ public class RestrictedVariableTest extends PluggableProcessEngineTest {
     assertEquals("test.txt", ((org.finos.fluxnova.bpm.engine.variable.value.FileValue)variableInstance.getTypedValue()).getFilename());
   }
 
-  @After
+  @AfterEach
   public void cleanup() {
     processEngineConfiguration.setJavaSerializationFormatEnabled(false);
   }

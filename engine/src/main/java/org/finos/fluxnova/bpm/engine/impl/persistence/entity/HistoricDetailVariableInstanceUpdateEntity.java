@@ -27,9 +27,12 @@ import org.finos.fluxnova.bpm.engine.impl.db.entitymanager.DbEntityManager;
 import org.finos.fluxnova.bpm.engine.impl.history.event.HistoricVariableUpdateEventEntity;
 import org.finos.fluxnova.bpm.engine.impl.persistence.entity.util.ByteArrayField;
 import org.finos.fluxnova.bpm.engine.impl.persistence.entity.util.TypedValueField;
+import org.finos.fluxnova.bpm.engine.impl.variable.VariableInterceptorUtil;
 import org.finos.fluxnova.bpm.engine.impl.variable.serializer.TypedValueSerializer;
 import org.finos.fluxnova.bpm.engine.impl.variable.serializer.ValueFields;
 import org.finos.fluxnova.bpm.engine.repository.ResourceTypes;
+import org.finos.fluxnova.bpm.engine.variable.impl.value.AbstractTypedValue;
+import org.finos.fluxnova.bpm.engine.variable.impl.value.FileValueImpl;
 import org.finos.fluxnova.bpm.engine.variable.value.TypedValue;
 
 
@@ -46,7 +49,8 @@ public class HistoricDetailVariableInstanceUpdateEntity extends HistoricVariable
   protected ByteArrayField byteArrayField = new ByteArrayField(this, ResourceTypes.HISTORY);
 
   public Object getValue() {
-    return typedValueField.getValue();
+    TypedValue typedValue = getTypedValue(true);
+    return typedValue != null ? typedValue.getValue() : null;
   }
 
   public TypedValue getTypedValue() {
@@ -54,7 +58,19 @@ public class HistoricDetailVariableInstanceUpdateEntity extends HistoricVariable
   }
 
   public TypedValue getTypedValue(boolean deserializeValue) {
-    return typedValueField.getTypedValue(deserializeValue, false);
+    TypedValue value = typedValueField.getTypedValue(deserializeValue, false);
+    if (restricted) {
+      applyRestricted(value);
+    }
+    return VariableInterceptorUtil.interceptGetHistoricVariableUpdate(this, value);
+  }
+
+  protected void applyRestricted(TypedValue value) {
+    if (value instanceof AbstractTypedValue<?>) {
+      ((AbstractTypedValue<?>) value).setRestricted(true);
+    } else if (value instanceof FileValueImpl) {
+      ((FileValueImpl) value).setRestricted(true);
+    }
   }
 
   @Override

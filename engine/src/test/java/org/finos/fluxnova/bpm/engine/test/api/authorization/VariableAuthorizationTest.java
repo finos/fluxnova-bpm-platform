@@ -3,31 +3,42 @@ package org.finos.fluxnova.bpm.engine.test.api.authorization;
 import static org.finos.fluxnova.bpm.engine.authorization.Authorization.ANY;
 import static org.finos.fluxnova.bpm.engine.authorization.Permissions.ALL;
 import static org.finos.fluxnova.bpm.engine.authorization.Permissions.READ;
+import static org.finos.fluxnova.bpm.engine.authorization.Permissions.READ_HISTORY;
+import static org.finos.fluxnova.bpm.engine.authorization.Resources.PROCESS_DEFINITION;
 import static org.finos.fluxnova.bpm.engine.authorization.Resources.PROCESS_INSTANCE;
 import static org.finos.fluxnova.bpm.engine.authorization.Resources.TASK;
 import static org.finos.fluxnova.bpm.engine.authorization.Resources.VARIABLE;
 import static org.finos.fluxnova.bpm.engine.authorization.VariablePermissions.CREATE_RESTRICTED;
 import static org.finos.fluxnova.bpm.engine.authorization.VariablePermissions.DELETE_RESTRICTED;
+import static org.finos.fluxnova.bpm.engine.authorization.VariablePermissions.READ_HISTORY_RESTRICTED;
 import static org.finos.fluxnova.bpm.engine.authorization.VariablePermissions.READ_RESTRICTED;
 import static org.finos.fluxnova.bpm.engine.authorization.VariablePermissions.UPDATE_RESTRICTED;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.finos.fluxnova.bpm.engine.AuthorizationException;
+import org.finos.fluxnova.bpm.engine.ProcessEngineConfiguration;
 import org.finos.fluxnova.bpm.engine.authorization.Permissions;
+import org.finos.fluxnova.bpm.engine.history.HistoricDetail;
 import org.finos.fluxnova.bpm.engine.history.HistoricVariableInstance;
+import org.finos.fluxnova.bpm.engine.history.HistoricVariableUpdate;
+import org.finos.fluxnova.bpm.engine.impl.HistoricDetailQueryImpl;
 import org.finos.fluxnova.bpm.engine.runtime.VariableInstance;
 import org.finos.fluxnova.bpm.engine.test.Deployment;
+import org.finos.fluxnova.bpm.engine.test.RequiredHistoryLevel;
 import org.finos.fluxnova.bpm.engine.variable.VariableMap;
 import org.finos.fluxnova.bpm.engine.variable.VariableOptions;
 import org.finos.fluxnova.bpm.engine.variable.Variables;
-import org.junit.Test;
+import org.finos.fluxnova.bpm.engine.variable.value.TypedValue;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests for Resources.VARIABLE and VariablePermissions.
@@ -321,6 +332,86 @@ public class VariableAuthorizationTest extends AuthorizationTest {
 
   @Test
   @Deployment(resources = ONE_TASK_PROCESS)
+  @RequiredHistoryLevel(ProcessEngineConfiguration.HISTORY_FULL)
+  public void testHistoricDetailReadFiltered() {
+    String processInstanceId = createProcessInstanceWithRestrictedVariable();
+    setExecutionVariable(processInstanceId, PUBLIC_VARIABLE_NAME, PUBLIC_VARIABLE_VALUE);
+    createGrantAuthorization(PROCESS_DEFINITION, ANY, userId, READ_HISTORY);
+
+    List<HistoricDetail> details = historyService.createHistoricDetailQuery()
+        .processInstanceId(processInstanceId)
+        .variableUpdates()
+        .list();
+
+    assertEquals(1, details.size());
+    HistoricVariableUpdate publicUpdate = (HistoricVariableUpdate) details.get(0);
+    assertEquals(PUBLIC_VARIABLE_NAME, publicUpdate.getVariableName());
+    assertEquals(PUBLIC_VARIABLE_VALUE, publicUpdate.getValue());
+    assertEquals(1, historyService.createHistoricDetailQuery()
+        .processInstanceId(processInstanceId)
+        .variableUpdates()
+        .count());
+  }
+
+  @Test
+  @Deployment(resources = ONE_TASK_PROCESS)
+  @RequiredHistoryLevel(ProcessEngineConfiguration.HISTORY_FULL)
+  public void testHistoricDetailReadAllowed() {
+    String processInstanceId = createProcessInstanceWithRestrictedVariable();
+    setExecutionVariable(processInstanceId, PUBLIC_VARIABLE_NAME, PUBLIC_VARIABLE_VALUE);
+    createGrantAuthorization(PROCESS_DEFINITION, ANY, userId, READ_HISTORY);
+    createGrantAuthorization(VARIABLE, ANY, userId, READ_HISTORY_RESTRICTED);
+
+    HistoricVariableUpdate restrictedUpdate = (HistoricVariableUpdate) historyService.createHistoricDetailQuery()
+        .processInstanceId(processInstanceId)
+        .variableUpdates()
+        .list()
+        .stream()
+        .filter(detail -> RESTRICTED_VARIABLE_NAME.equals(((HistoricVariableUpdate) detail).getVariableName()))
+        .findFirst()
+        .orElse(null);
+
+    assertNotNull(restrictedUpdate);
+    assertEquals(RESTRICTED_VARIABLE_VALUE, restrictedUpdate.getValue());
+    assertTrue(restrictedUpdate.getTypedValue().isRestricted());
+    assertEquals(2, historyService.createHistoricDetailQuery()
+        .processInstanceId(processInstanceId)
+        .variableUpdates()
+        .count());
+  }
+
+  @Test
+  @Deployment(resources = ONE_TASK_PROCESS)
+  @RequiredHistoryLevel(ProcessEngineConfiguration.HISTORY_FULL)
+  public void testHistoricDetailValueHiddenWhenAuthorizationCheckDisabled() {
+    String processInstanceId = createProcessInstanceWithRestrictedVariable();
+    setExecutionVariable(processInstanceId, PUBLIC_VARIABLE_NAME, PUBLIC_VARIABLE_VALUE);
+
+    Map<String, Object[]> values = readHistoricDetailValuesWithAuthorizationCheckDisabled(processInstanceId);
+
+    assertEquals(2, values.size());
+    assertEquals(PUBLIC_VARIABLE_VALUE, values.get(PUBLIC_VARIABLE_NAME)[1]);
+    assertNull(values.get(RESTRICTED_VARIABLE_NAME)[0]);
+    assertNull(values.get(RESTRICTED_VARIABLE_NAME)[1]);
+  }
+
+  @Test
+  @Deployment(resources = ONE_TASK_PROCESS)
+  @RequiredHistoryLevel(ProcessEngineConfiguration.HISTORY_FULL)
+  public void testHistoricDetailValueVisibleWhenAuthorizationCheckDisabledAndAuthorized() {
+    String processInstanceId = createProcessInstanceWithRestrictedVariable();
+    createGrantAuthorization(VARIABLE, ANY, userId, READ_HISTORY_RESTRICTED);
+
+    Map<String, Object[]> values = readHistoricDetailValuesWithAuthorizationCheckDisabled(processInstanceId);
+
+    TypedValue restrictedValue = (TypedValue) values.get(RESTRICTED_VARIABLE_NAME)[0];
+    assertEquals(RESTRICTED_VARIABLE_VALUE, restrictedValue.getValue());
+    assertTrue(restrictedValue.isRestricted());
+    assertEquals(RESTRICTED_VARIABLE_VALUE, values.get(RESTRICTED_VARIABLE_NAME)[1]);
+  }
+
+  @Test
+  @Deployment(resources = ONE_TASK_PROCESS)
   public void testReadAllowed() {
     String processInstanceId = createProcessInstanceWithRestrictedVariable();
     setExecutionVariable(processInstanceId, "publicVar", "publicValue");
@@ -376,6 +467,27 @@ public class VariableAuthorizationTest extends AuthorizationTest {
     createGrantAuthorization(VARIABLE, ANY, userId, READ_RESTRICTED);
 
     verifyQueryResults(runtimeService.createVariableInstanceQuery().variableName(RESTRICTED_VARIABLE_NAME), 0);
+  }
+
+  /**
+   * Reads history detail values the way custom code (delegates, listeners, scripts) does:
+   * inside a command with authorization checks disabled, so the SQL restricted-variable filter is skipped.
+   * Returns variable name -> [typed value, value].
+   */
+  protected Map<String, Object[]> readHistoricDetailValuesWithAuthorizationCheckDisabled(String processInstanceId) {
+    return processEngineConfiguration.getCommandExecutorTxRequired().execute(commandContext -> {
+      commandContext.disableAuthorizationCheck();
+      HistoricDetailQueryImpl query = new HistoricDetailQueryImpl();
+      query.processInstanceId(processInstanceId).variableUpdates();
+      List<HistoricDetail> details = query.executeList(commandContext, null);
+
+      Map<String, Object[]> result = new HashMap<>();
+      for (HistoricDetail detail : details) {
+        HistoricVariableUpdate update = (HistoricVariableUpdate) detail;
+        result.put(update.getVariableName(), new Object[] { update.getTypedValue(), update.getValue() });
+      }
+      return result;
+    });
   }
 
   protected String createProcessInstanceWithRestrictedVariable() {

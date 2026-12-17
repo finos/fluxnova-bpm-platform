@@ -65,4 +65,9 @@ public interface HistoricVariableUpdate extends HistoricDetail {
    * @return true if the detail historic variable update is created during the process instance start
    */
   Boolean isInitial();
+
+  /**
+   * @return true if the variable was restricted when this update was recorded
+   */
+  boolean isRestricted();
 }
