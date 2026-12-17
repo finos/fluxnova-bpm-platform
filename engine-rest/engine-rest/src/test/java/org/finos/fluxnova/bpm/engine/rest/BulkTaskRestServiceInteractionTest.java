@@ -70,6 +70,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -313,6 +314,47 @@ public class BulkTaskRestServiceInteractionTest extends
 
     // Verify that setAssignee was called twice removing duplicates
     verify(taskServiceMock, times(2)).setAssignee(anyString(),anyString());
+  }
+
+  @Test
+  public void testUpdateTaskBusinessStatus() {
+    Map<String, Object> task = new HashMap<>();
+    task.put("id", EXAMPLE_TASK_ID);
+    task.put("businessStatus", "Approved");
+
+    given().body(Collections.singletonList(task)).contentType(ContentType.JSON)
+        .expect().statusCode(Status.OK.getStatusCode())
+        .when().post(TASK_UPDATE);
+
+    verify(mockTask).setBusinessStatus("Approved");
+    verify(taskServiceMock).saveTask(mockTask);
+  }
+
+  @Test
+  public void testUpdateTaskClearBusinessStatus() {
+    Map<String, Object> task = new HashMap<>();
+    task.put("id", EXAMPLE_TASK_ID);
+    task.put("businessStatus", null);
+
+    given().body(Collections.singletonList(task)).contentType(ContentType.JSON)
+        .expect().statusCode(Status.OK.getStatusCode())
+        .when().post(TASK_UPDATE);
+
+    verify(mockTask).setBusinessStatus(null);
+    verify(taskServiceMock).saveTask(mockTask);
+  }
+
+  @Test
+  public void testUpdateTaskWithoutBusinessStatus() {
+    Map<String, Object> task = new HashMap<>();
+    task.put("id", EXAMPLE_TASK_ID);
+
+    given().body(Collections.singletonList(task)).contentType(ContentType.JSON)
+        .expect().statusCode(Status.OK.getStatusCode())
+        .when().post(TASK_UPDATE);
+
+    verify(mockTask, never()).setBusinessStatus(any());
+    verify(taskServiceMock).saveTask(mockTask);
   }
 
   @Test

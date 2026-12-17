@@ -85,6 +85,7 @@ public interface UserOperationLogEntry {
   String OPERATION_TYPE_SET_PRIORITY = "SetPriority";
   String OPERATION_TYPE_SET_NAME = "SetName";
   String OPERATION_TYPE_SET_DESCRIPTION = "SetDescription";
+  String OPERATION_TYPE_SET_BUSINESS_STATUS = "SetBusinessStatus";
   String OPERATION_TYPE_SET_FOLLOW_UP_DATE = "SetFollowUpDate";
 
   String OPERATION_TYPE_UPDATE = "Update";

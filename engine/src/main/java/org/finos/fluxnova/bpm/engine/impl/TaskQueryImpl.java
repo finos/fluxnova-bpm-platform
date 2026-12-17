@@ -99,6 +99,7 @@ public class TaskQueryImpl extends AbstractQuery<TaskQuery, Task> implements Tas
   protected String nameNotLike;
   protected String description;
   protected String descriptionLike;
+  protected String businessStatus;
   protected Integer priority;
   protected Integer minPriority;
   protected Integer maxPriority;
@@ -226,6 +227,13 @@ public class TaskQueryImpl extends AbstractQuery<TaskQuery, Task> implements Tas
   public TaskQuery taskDescriptionLike(String descriptionLike) {
     ensureNotNull("Task descriptionLike", descriptionLike);
     this.descriptionLike = descriptionLike;
+    return this;
+  }
+
+  @Override
+  public TaskQueryImpl taskBusinessStatus(String businessStatus) {
+    ensureNotNull("Business Status", businessStatus);
+    this.businessStatus = businessStatus;
     return this;
   }
 
@@ -1335,6 +1343,12 @@ public class TaskQueryImpl extends AbstractQuery<TaskQuery, Task> implements Tas
   }
 
   @Override
+  public TaskQuery orderByTaskBusinessStatus() {
+    ensureNotInOrQuery("orderByTaskBusinessStatus()");
+    return orderBy(TaskQueryProperty.BUSINESS_STATUS);
+  }
+
+  @Override
   public TaskQuery orderByTaskPriority() {
     ensureNotInOrQuery("orderByTaskPriority()");
     return orderBy(TaskQueryProperty.PRIORITY);
@@ -1653,6 +1667,10 @@ public class TaskQueryImpl extends AbstractQuery<TaskQuery, Task> implements Tas
 
   public String getDescriptionLike() {
     return descriptionLike;
+  }
+
+  public String getBusinessStatus() {
+    return businessStatus;
   }
 
   public Integer getPriority() {
@@ -2056,6 +2074,13 @@ public class TaskQueryImpl extends AbstractQuery<TaskQuery, Task> implements Tas
     }
     else if (this.getDescriptionLike() != null) {
       extendedQuery.taskDescriptionLike(this.getDescriptionLike());
+    }
+
+    if (extendingQuery.getBusinessStatus() != null) {
+      extendedQuery.taskBusinessStatus(extendingQuery.getBusinessStatus());
+    }
+    else if (this.getBusinessStatus() != null) {
+      extendedQuery.taskBusinessStatus(this.getBusinessStatus());
     }
 
     if (extendingQuery.getPriority() != null) {

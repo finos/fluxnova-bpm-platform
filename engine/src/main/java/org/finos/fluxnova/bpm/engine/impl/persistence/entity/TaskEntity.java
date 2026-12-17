@@ -18,6 +18,7 @@ package org.finos.fluxnova.bpm.engine.impl.persistence.entity;
 
 import static org.finos.fluxnova.bpm.engine.delegate.TaskListener.EVENTNAME_DELETE;
 import static org.finos.fluxnova.bpm.engine.impl.form.handler.DefaultFormHandler.FORM_REF_BINDING_VERSION;
+import static org.finos.fluxnova.bpm.engine.impl.util.EnsureUtil.ensureNotEmpty;
 import static org.finos.fluxnova.bpm.engine.impl.util.EnsureUtil.ensureNotNull;
 
 import java.io.Serializable;
@@ -132,6 +133,8 @@ public class TaskEntity extends AbstractVariableScope implements Task, DelegateT
    */
   protected String taskState;
 
+  protected String businessStatus;
+
   protected boolean isIdentityLinksInitialized = false;
   protected transient List<IdentityLinkEntity> taskIdentityLinkEntities = new ArrayList<>();
 
@@ -193,6 +196,7 @@ public class TaskEntity extends AbstractVariableScope implements Task, DelegateT
   public static final String PARENT_TASK = "parentTask";
   public static final String PRIORITY = "priority";
   public static final String CASE_INSTANCE_ID = "caseInstanceId";
+  public static final String BUSINESS_STATUS = "businessStatus";
 
   /**
    * Mybatis constructor
@@ -451,6 +455,9 @@ public class TaskEntity extends AbstractVariableScope implements Task, DelegateT
     }
     if (taskState != null) {
       persistentState.put("taskState", this.taskState);
+    }
+    if (businessStatus != null) {
+      persistentState.put("businessStatus", this.businessStatus);
     }
 
     persistentState.put("suspensionState", this.suspensionState);
@@ -895,6 +902,20 @@ public class TaskEntity extends AbstractVariableScope implements Task, DelegateT
   }
 
   @Override
+  public void setBusinessStatus(String businessStatus) {
+    ensureTaskActive();
+    if (businessStatus != null) {
+      businessStatus = businessStatus.trim();
+      if (businessStatus.isEmpty()) {
+        businessStatus = null;
+      }
+    }
+    registerCommandContextCloseListener();
+    propertyChanged(BUSINESS_STATUS, this.businessStatus, businessStatus);
+    this.businessStatus = businessStatus;
+  }
+
+  @Override
   public void setAssignee(String assignee) {
     Date timestamp = ClockUtil.getCurrentTime();
     ensureTaskActive();
@@ -977,6 +998,11 @@ public class TaskEntity extends AbstractVariableScope implements Task, DelegateT
   /* plain setter for persistence */
   public void setDescriptionWithoutCascade(String description) {
     this.description = description;
+  }
+
+  /* plain setter for persistence */
+  public void setBusinessStatusWithoutCascade(String businessStatus) {
+    this.businessStatus = businessStatus;
   }
 
   /* plain setter for persistence */
@@ -1377,6 +1403,11 @@ public class TaskEntity extends AbstractVariableScope implements Task, DelegateT
   @Override
   public String getDescription() {
     return description;
+  }
+
+  @Override
+  public String getBusinessStatus() {
+    return businessStatus;
   }
 
   @Override

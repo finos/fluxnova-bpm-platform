@@ -51,7 +51,8 @@
         FOLLOW_UP_DATE_,
         TENANT_ID_,
         REMOVAL_TIME_,
-        TASK_STATE_
+        TASK_STATE_,
+        BUSINESS_STATUS_
       ) values (
         #{id ,jdbcType=VARCHAR},
         #{processDefinitionKey, jdbcType=VARCHAR},
@@ -79,7 +80,8 @@
         #{followUpDate, jdbcType=TIMESTAMP},
         #{tenantId, jdbcType=VARCHAR},
         #{removalTime, jdbcType=TIMESTAMP},
-        #{taskState, jdbcType=VARCHAR}
+        #{taskState, jdbcType=VARCHAR},
+        #{businessStatus, jdbcType=VARCHAR}
       )
   </insert>
 
@@ -102,7 +104,8 @@
       FOLLOW_UP_DATE_ = #{followUpDate, jdbcType=TIMESTAMP},
       CASE_INST_ID_ = #{caseInstanceId, jdbcType=VARCHAR},
       CASE_DEF_ID_ = #{caseDefinitionId, jdbcType=VARCHAR},
-      TASK_STATE_ = #{taskState, jdbcType=VARCHAR}
+      TASK_STATE_ = #{taskState, jdbcType=VARCHAR},
+      BUSINESS_STATUS_ = #{businessStatus, jdbcType=VARCHAR}
       <if test="endTime!=null">
         , END_TIME_ = #{endTime, jdbcType=TIMESTAMP}
         , DURATION_ = #{durationInMillis, jdbcType=BIGINT}
@@ -349,6 +352,7 @@
     <result property="tenantId" column="TENANT_ID_" jdbcType="VARCHAR" />
     <result property="removalTime" column="REMOVAL_TIME_" jdbcType="TIMESTAMP"/>
     <result property="taskState" column="TASK_STATE_" jdbcType="VARCHAR"/>
+    <result property="businessStatus" column="BUSINESS_STATUS_" jdbcType="VARCHAR"/>
   </resultMap>
 
   <!-- HISTORIC TASK INSTANCE SELECT -->
@@ -545,6 +549,9 @@
             </if>
             <if test="query.taskDescriptionLike != null">
               ${queryType} UPPER(RES.DESCRIPTION_) like UPPER(#{query.taskDescriptionLike}) ESCAPE ${escapeChar}
+            </if>
+            <if test="query.businessStatus != null">
+              ${queryType} UPPER(RES.BUSINESS_STATUS_) = UPPER(#{query.businessStatus})
             </if>
             <if test="query.taskDeleteReason != null">
               ${queryType} RES.DELETE_REASON_ = #{query.taskDeleteReason}

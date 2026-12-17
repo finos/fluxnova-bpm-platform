@@ -69,6 +69,11 @@ public interface HistoricTaskInstance {
   /** The latest description given to this task. */
   String getDescription();
 
+  /**
+   * The latest business status given to this task, or {@code null} if none is set.
+   */
+  String getBusinessStatus();
+
   /** The reason why this task was deleted {'completed' | 'deleted' | any other user defined string }. */
   String getDeleteReason();
 

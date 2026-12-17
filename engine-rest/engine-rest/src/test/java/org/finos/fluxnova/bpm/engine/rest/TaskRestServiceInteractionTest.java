@@ -24,6 +24,7 @@ import static org.finos.fluxnova.bpm.engine.rest.helper.MockProvider.EXAMPLE_CAS
 import static org.finos.fluxnova.bpm.engine.rest.helper.MockProvider.EXAMPLE_GROUP_ID;
 import static org.finos.fluxnova.bpm.engine.rest.helper.MockProvider.EXAMPLE_GROUP_ID2;
 import static org.finos.fluxnova.bpm.engine.rest.helper.MockProvider.EXAMPLE_TASK_ASSIGNEE_NAME;
+import static org.finos.fluxnova.bpm.engine.rest.helper.MockProvider.EXAMPLE_TASK_BUSINESS_STATUS;
 import static org.finos.fluxnova.bpm.engine.rest.helper.MockProvider.EXAMPLE_TASK_ATTACHMENT_DESCRIPTION;
 import static org.finos.fluxnova.bpm.engine.rest.helper.MockProvider.EXAMPLE_TASK_ATTACHMENT_ID;
 import static org.finos.fluxnova.bpm.engine.rest.helper.MockProvider.EXAMPLE_TASK_ATTACHMENT_NAME;
@@ -162,6 +163,7 @@ public class TaskRestServiceInteractionTest extends
   protected static final String RESOLVE_TASK_URL = SINGLE_TASK_URL + "/resolve";
   protected static final String DELEGATE_TASK_URL = SINGLE_TASK_URL + "/delegate";
   protected static final String ASSIGNEE_TASK_URL = SINGLE_TASK_URL + "/assignee";
+  protected static final String BUSINESS_STATUS_TASK_URL = SINGLE_TASK_URL + "/business-status";
   protected static final String TASK_IDENTITY_LINKS_URL = SINGLE_TASK_URL + "/identity-links";
 
   protected static final String TASK_FORM_URL = SINGLE_TASK_URL + "/form";
@@ -341,6 +343,16 @@ public class TaskRestServiceInteractionTest extends
       .body("comment", equalTo(null))
             .when().get(SINGLE_TASK_URL);
   }
+
+  @Test
+  public void testGetSingleTaskWithBusinessStatus() {
+    given().pathParam("id", EXAMPLE_TASK_ID)
+      .header("accept", MediaType.APPLICATION_JSON)
+      .then().expect().statusCode(Status.OK.getStatusCode())
+      .body("businessStatus", equalTo(EXAMPLE_TASK_BUSINESS_STATUS))
+      .when().get(SINGLE_TASK_URL);
+  }
+
   @Test
   public void testGetSingleTaskWithCommentAttachment() {
     given().pathParam("id", EXAMPLE_TASK_ID)
@@ -578,6 +590,7 @@ public class TaskRestServiceInteractionTest extends
             .then().expect().statusCode(Status.OK.getStatusCode())
             .body("id", equalTo(EXAMPLE_TASK_ID))
             .body("name", equalTo(MockProvider.EXAMPLE_TASK_NAME))
+            .body("businessStatus", equalTo(EXAMPLE_TASK_BUSINESS_STATUS))
             .body("assignee", equalTo(MockProvider.EXAMPLE_TASK_ASSIGNEE_NAME))
             .body("created", equalTo(MockProvider.EXAMPLE_TASK_CREATE_TIME))
             .body("due", equalTo(MockProvider.EXAMPLE_TASK_DUE_DATE))
@@ -1028,6 +1041,7 @@ public class TaskRestServiceInteractionTest extends
     json.put("parentTaskId", "aParentTaskId");
     json.put("caseInstanceId", "aCaseInstanceId");
     json.put("tenantId", MockProvider.EXAMPLE_TENANT_ID);
+    json.put("businessStatus", "  Approved  ");
 
     Task newTask = mock(Task.class);
     when(taskServiceMock.newTask(anyString())).thenReturn(newTask);
@@ -1053,6 +1067,7 @@ public class TaskRestServiceInteractionTest extends
     verify(newTask).setParentTaskId((String) json.get("parentTaskId"));
     verify(newTask).setCaseInstanceId((String) json.get("caseInstanceId"));
     verify(newTask).setTenantId((String) json.get("tenantId"));
+    verify(newTask).setBusinessStatus("  Approved  ");
     verify(taskServiceMock).saveTask(newTask);
   }
 
@@ -1091,6 +1106,22 @@ public class TaskRestServiceInteractionTest extends
     verify(newTask).setParentTaskId((String) json.get("parentTaskId"));
     verify(newTask).setCaseInstanceId(null);
     verify(newTask).setTenantId(null);
+    verify(newTask, never()).setBusinessStatus(any());
+    verify(taskServiceMock).saveTask(newTask);
+  }
+
+  @Test
+  public void testPostCreateTaskWithNullBusinessStatus() {
+    Map<String, Object> json = new HashMap<>();
+    json.put("businessStatus", null);
+    Task newTask = mock(Task.class);
+    when(taskServiceMock.newTask(any())).thenReturn(newTask);
+
+    given().body(json).contentType(ContentType.JSON)
+      .expect().statusCode(Status.NO_CONTENT.getStatusCode())
+      .when().post(TASK_CREATE_URL);
+
+    verify(newTask).setBusinessStatus(null);
     verify(taskServiceMock).saveTask(newTask);
   }
 
@@ -1740,6 +1771,61 @@ public class TaskRestServiceInteractionTest extends
       .body("message", equalTo(message))
     .when()
       .post(ASSIGNEE_TASK_URL);
+  }
+
+  @Test
+  public void testSetBusinessStatus() {
+    Map<String, Object> json = new HashMap<>();
+    json.put("businessStatus", EXAMPLE_TASK_BUSINESS_STATUS);
+
+    given().pathParam("id", EXAMPLE_TASK_ID)
+      .header("accept", MediaType.APPLICATION_JSON)
+      .contentType(ContentType.JSON).body(json)
+      .then().expect().statusCode(Status.NO_CONTENT.getStatusCode())
+      .when().put(BUSINESS_STATUS_TASK_URL);
+
+    verify(taskServiceMock).setBusinessStatus(EXAMPLE_TASK_ID, EXAMPLE_TASK_BUSINESS_STATUS);
+  }
+
+  @Test
+  public void testClearBusinessStatus() {
+    Map<String, Object> json = new HashMap<>();
+    json.put("businessStatus", null);
+
+    given().pathParam("id", EXAMPLE_TASK_ID)
+      .header("accept", MediaType.APPLICATION_JSON)
+      .contentType(ContentType.JSON).body(json)
+      .then().expect().statusCode(Status.NO_CONTENT.getStatusCode())
+      .when().put(BUSINESS_STATUS_TASK_URL);
+
+    verify(taskServiceMock).setBusinessStatus(EXAMPLE_TASK_ID, null);
+  }
+
+  @Test
+  public void testSetBusinessStatusWithMissingRequestBody() {
+    given().pathParam("id", EXAMPLE_TASK_ID)
+      .header("accept", MediaType.APPLICATION_JSON)
+      .contentType(ContentType.JSON)
+      .then().expect().statusCode(Status.BAD_REQUEST.getStatusCode())
+      .body("message", equalTo("Request body is required"))
+      .when().put(BUSINESS_STATUS_TASK_URL);
+
+    verify(taskServiceMock, never()).setBusinessStatus(anyString(), any());
+  }
+
+  @Test
+  public void testSetBusinessStatusForNonExistingTask() {
+    doThrow(new NotFoundException("task not found"))
+      .when(taskServiceMock).setBusinessStatus(EXAMPLE_TASK_ID, EXAMPLE_TASK_BUSINESS_STATUS);
+    Map<String, Object> json = new HashMap<>();
+    json.put("businessStatus", EXAMPLE_TASK_BUSINESS_STATUS);
+
+    given().pathParam("id", EXAMPLE_TASK_ID)
+      .header("accept", MediaType.APPLICATION_JSON)
+      .contentType(ContentType.JSON).body(json)
+      .then().expect().statusCode(Status.NOT_FOUND.getStatusCode())
+      .body("message", equalTo("No matching task with id " + EXAMPLE_TASK_ID))
+      .when().put(BUSINESS_STATUS_TASK_URL);
   }
 
   protected Map<String, Object> toExpectedJsonMap(IdentityLink identityLink) {
@@ -3527,6 +3613,33 @@ public class TaskRestServiceInteractionTest extends
     verify(mockTask).setParentTaskId((String) json.get("parentTaskId"));
     verify(mockTask).setCaseInstanceId(null);
     verify(mockTask).setTenantId(null);
+    verify(mockTask, never()).setBusinessStatus(any());
+    verify(taskServiceMock).saveTask(mockTask);
+  }
+
+  @Test
+  public void testPutUpdateTaskBusinessStatus() {
+    Map<String, Object> json = new HashMap<>();
+    json.put("businessStatus", "  Approved  ");
+
+    given().pathParam("id", EXAMPLE_TASK_ID).body(json).contentType(ContentType.JSON)
+      .expect().statusCode(Status.NO_CONTENT.getStatusCode())
+      .when().put(SINGLE_TASK_URL);
+
+    verify(mockTask).setBusinessStatus("  Approved  ");
+    verify(taskServiceMock).saveTask(mockTask);
+  }
+
+  @Test
+  public void testPutUpdateTaskClearBusinessStatus() {
+    Map<String, Object> json = new HashMap<>();
+    json.put("businessStatus", null);
+
+    given().pathParam("id", EXAMPLE_TASK_ID).body(json).contentType(ContentType.JSON)
+      .expect().statusCode(Status.NO_CONTENT.getStatusCode())
+      .when().put(SINGLE_TASK_URL);
+
+    verify(mockTask).setBusinessStatus(null);
     verify(taskServiceMock).saveTask(mockTask);
   }
 

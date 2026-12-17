@@ -149,6 +149,12 @@
       type = "string"
       desc = "Restrict to tasks that the given user is assigned to." />
 
+  <@lib.parameter name = "businessStatus"
+      location = "query"
+      type = "string"
+      desc = "Restrict to tasks that have the given business status. The match is an exact,
+              case-insensitive comparison." />
+
   <@lib.parameter name = "assigneeExpression"
       location = "query"
       type = "string"

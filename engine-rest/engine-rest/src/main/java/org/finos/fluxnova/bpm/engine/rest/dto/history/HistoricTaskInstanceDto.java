@@ -38,6 +38,7 @@ public class HistoricTaskInstanceDto {
   protected String activityInstanceId;
   protected String name;
   protected String description;
+  protected String businessStatus;
   protected String deleteReason;
   protected String owner;
   protected String assignee;
@@ -103,6 +104,10 @@ public class HistoricTaskInstanceDto {
 
   public String getDescription() {
     return description;
+  }
+
+  public String getBusinessStatus() {
+    return businessStatus;
   }
 
   public String getDeleteReason() {
@@ -182,6 +187,7 @@ public class HistoricTaskInstanceDto {
     dto.activityInstanceId = taskInstance.getActivityInstanceId();
     dto.name = taskInstance.getName();
     dto.description = taskInstance.getDescription();
+    dto.businessStatus = taskInstance.getBusinessStatus();
     dto.deleteReason = taskInstance.getDeleteReason();
     dto.owner = taskInstance.getOwner();
     dto.assignee = taskInstance.getAssignee();

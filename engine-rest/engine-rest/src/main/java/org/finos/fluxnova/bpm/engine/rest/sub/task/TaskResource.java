@@ -42,6 +42,7 @@ import org.finos.fluxnova.bpm.engine.rest.dto.task.TaskBpmnErrorDto;
 import org.finos.fluxnova.bpm.engine.rest.dto.task.TaskEscalationDto;
 import org.finos.fluxnova.bpm.engine.rest.dto.task.TaskDto;
 import org.finos.fluxnova.bpm.engine.rest.dto.task.UserIdDto;
+import org.finos.fluxnova.bpm.engine.rest.dto.task.BusinessStatusDto;
 import org.finos.fluxnova.bpm.engine.rest.hal.Hal;
 import org.finos.fluxnova.bpm.engine.rest.sub.VariableResource;
 
@@ -150,4 +151,9 @@ public interface TaskResource {
   @Path("/bpmnEscalation")
   @Consumes(MediaType.APPLICATION_JSON)
   void handleEscalation(TaskEscalationDto dto);
+
+  @PUT
+  @Path("/business-status")
+  @Consumes(MediaType.APPLICATION_JSON)
+  void setBusinessStatus(BusinessStatusDto dto);
 }

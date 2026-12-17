@@ -1616,6 +1616,7 @@ public class FilterRestServiceInteractionTest extends AbstractRestServiceTest {
 
     // mock resulting task
     Task task = createTaskMock(TASK_A_ID, PROCESS_INSTANCE_A_ID, EXECUTION_A_ID, CASE_INSTANCE_A_ID, CASE_EXECUTION_A_ID);
+    when(task.getBusinessStatus()).thenReturn(MockProvider.EXAMPLE_TASK_BUSINESS_STATUS);
     when(filterServiceMock.singleResult(eq(EXAMPLE_FILTER_ID), any())).thenReturn(task);
 
     // mock variable instances
@@ -1638,6 +1639,7 @@ public class FilterRestServiceInteractionTest extends AbstractRestServiceTest {
       .header(ACCEPT_HAL_HEADER)
     .expect()
       .statusCode(Status.OK.getStatusCode())
+      .body("businessStatus", equalTo(MockProvider.EXAMPLE_TASK_BUSINESS_STATUS))
       .body("_embedded.containsKey('variable')", is(true))
       .body("_embedded.variable.size()", equalTo(6))
     .when()
@@ -1680,6 +1682,7 @@ public class FilterRestServiceInteractionTest extends AbstractRestServiceTest {
       createTaskMock(TASK_B_ID, PROCESS_INSTANCE_A_ID, EXECUTION_B_ID, null, null),
       createTaskMock(TASK_C_ID, null, null, CASE_INSTANCE_A_ID, CASE_EXECUTION_A_ID)
     );
+    when(tasks.get(0).getBusinessStatus()).thenReturn(MockProvider.EXAMPLE_TASK_BUSINESS_STATUS);
     when(filterServiceMock.list(eq(EXAMPLE_FILTER_ID), Mockito.<Query<?, Task>>any())).thenReturn(tasks);
 
     // mock variable instances
@@ -1722,6 +1725,8 @@ public class FilterRestServiceInteractionTest extends AbstractRestServiceTest {
 
     String content = response.asString();
     List<Map<String, Object>> taskList = from(content).getList("_embedded.task");
+    assertThat(taskList.get(0)).containsEntry("businessStatus", MockProvider.EXAMPLE_TASK_BUSINESS_STATUS);
+    assertThat(taskList.get(1)).containsEntry("businessStatus", null);
 
     // task A
     List<Map<String, Object>> variables = getEmbeddedTaskVariables(taskList.get(0));

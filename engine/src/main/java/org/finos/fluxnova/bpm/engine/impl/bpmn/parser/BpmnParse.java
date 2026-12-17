@@ -2796,6 +2796,7 @@ public class BpmnParse extends Parse {
   protected static final String DUE_DATE_EXTENSION = "dueDate";
   protected static final String FOLLOW_UP_DATE_EXTENSION = "followUpDate";
   protected static final String PRIORITY_EXTENSION = "priority";
+  protected static final String BUSINESS_STATUS_EXTENSION = "businessStatus";
 
   /**
    * Parses a userTask declaration.
@@ -3005,6 +3006,12 @@ public class BpmnParse extends Parse {
     final String priorityExpression = getAttributeWithNamespace(taskElement, PRIORITY_EXTENSION);
     if (priorityExpression != null) {
       taskDefinition.setPriorityExpression(expressionManager.createExpression(priorityExpression));
+    }
+
+    // Business status
+    String businessStatus = getAttributeWithNamespace(taskElement, BUSINESS_STATUS_EXTENSION);
+    if (businessStatus != null) {
+      taskDefinition.setBusinessStatus(businessStatus);
     }
   }
 

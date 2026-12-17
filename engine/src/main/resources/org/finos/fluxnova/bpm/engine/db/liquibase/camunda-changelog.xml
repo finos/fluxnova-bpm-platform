@@ -215,4 +215,16 @@
       <tagDatabase tag="3.1.1"/>
     </changeSet>
 
+    <changeSet author="Fluxnova" id="3.1-to-3.2">
+      <sqlFile path="upgrade/${db.name}_engine_3.1_to_3.2.sql"
+               encoding="UTF-8"
+               relativeToChangelogFile="true"
+               splitStatements="true"
+               stripComments="true"/>
+    </changeSet>
+
+    <changeSet author="Fluxnova" id="3.2.0-tag">
+      <tagDatabase tag="3.2.0"/>
+    </changeSet>
+
 </databaseChangeLog>

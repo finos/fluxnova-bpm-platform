@@ -189,6 +189,7 @@ public class TaskRestServiceQueryTest extends AbstractRestServiceTest {
     boolean returnedSuspensionState = from(content).getBoolean("[0].suspended");
     String returnedFormKey = from(content).getString("[0].formKey");
     String returnedTenantId = from(content).getString("[0].tenantId");
+    String returnedBusinessStatus = from(content).getString("[0].businessStatus");
 
     assertThat(MockProvider.EXAMPLE_TASK_NAME).isEqualTo(returnedTaskName);
     assertThat(MockProvider.EXAMPLE_TASK_ID).isEqualTo(returnedId);
@@ -212,6 +213,7 @@ public class TaskRestServiceQueryTest extends AbstractRestServiceTest {
     assertThat(MockProvider.EXAMPLE_TASK_SUSPENSION_STATE).isEqualTo(returnedSuspensionState);
     assertThat(MockProvider.EXAMPLE_FORM_KEY).isEqualTo(returnedFormKey);
     assertThat(MockProvider.EXAMPLE_TENANT_ID).isEqualTo(returnedTenantId);
+    assertThat(MockProvider.EXAMPLE_TASK_BUSINESS_STATUS).isEqualTo(returnedBusinessStatus);
 
   }
   @Test
@@ -301,6 +303,7 @@ public class TaskRestServiceQueryTest extends AbstractRestServiceTest {
 
     Map<String, Object> taskObject = instances.get(0);
 
+    assertEquals(MockProvider.EXAMPLE_TASK_BUSINESS_STATUS, taskObject.get("businessStatus"));
     String returnedTaskName = (String) taskObject.get("name");
     String returnedId = (String) taskObject.get("id");
     String returnedAssignee = (String) taskObject.get("assignee");
@@ -536,6 +539,7 @@ public class TaskRestServiceQueryTest extends AbstractRestServiceTest {
     parameters.put("caseInstanceBusinessKeyLike", "aCaseInstanceBusinessKeyLike");
     parameters.put("caseExecutionId", "aCaseExecutionId");
     parameters.put("parentTaskId", "aParentTaskId");
+    parameters.put("businessStatus", "aBusinessStatus");
 
     return parameters;
   }
@@ -593,6 +597,7 @@ public class TaskRestServiceQueryTest extends AbstractRestServiceTest {
     verify(mockQuery).caseInstanceBusinessKeyLike(stringQueryParameters.get("caseInstanceBusinessKeyLike"));
     verify(mockQuery).caseExecutionId(stringQueryParameters.get("caseExecutionId"));
     verify(mockQuery).taskParentTaskId(stringQueryParameters.get("parentTaskId"));
+    verify(mockQuery).taskBusinessStatus(stringQueryParameters.get("businessStatus"));
 
   }
 
@@ -887,6 +892,29 @@ public class TaskRestServiceQueryTest extends AbstractRestServiceTest {
     inOrder.verify(mockQuery).orderByLastUpdated();
     inOrder.verify(mockQuery).asc();
 
+    inOrder = Mockito.inOrder(mockQuery);
+    executeAndVerifySorting("businessStatus", "asc", Status.OK);
+    inOrder.verify(mockQuery).orderByTaskBusinessStatus();
+    inOrder.verify(mockQuery).asc();
+
+    inOrder = Mockito.inOrder(mockQuery);
+    executeAndVerifySorting("businessStatus", "desc", Status.OK);
+    inOrder.verify(mockQuery).orderByTaskBusinessStatus();
+    inOrder.verify(mockQuery).desc();
+
+  }
+
+  @Test
+  public void testBusinessStatusSortingAsPost() {
+    InOrder inOrder = Mockito.inOrder(mockQuery);
+    executeAndVerifySortingAsPost(
+      OrderingBuilder.create()
+        .orderBy("businessStatus").desc()
+        .getJson(),
+      Status.OK);
+
+    inOrder.verify(mockQuery).orderByTaskBusinessStatus();
+    inOrder.verify(mockQuery).desc();
   }
 
   protected void executeAndVerifySorting(String sortBy, String sortOrder, Status expectedStatus) {
