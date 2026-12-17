@@ -90,6 +90,7 @@ import org.finos.fluxnova.bpm.engine.impl.bpmn.listener.ClassDelegateExecutionLi
 import org.finos.fluxnova.bpm.engine.impl.bpmn.listener.DelegateExpressionExecutionListener;
 import org.finos.fluxnova.bpm.engine.impl.bpmn.listener.ExpressionExecutionListener;
 import org.finos.fluxnova.bpm.engine.impl.bpmn.listener.ScriptExecutionListener;
+import org.finos.fluxnova.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
 import org.finos.fluxnova.bpm.engine.impl.context.Context;
 import org.finos.fluxnova.bpm.engine.impl.core.model.BaseCallableElement;
 import org.finos.fluxnova.bpm.engine.impl.core.model.BaseCallableElement.CallableElementBinding;
@@ -2267,6 +2268,23 @@ public class BpmnParse extends Parse {
   }
 
   /**
+   * @return true if the given service task type is registered by a plugin via
+   *   {@code ProcessEngineConfigurationImpl#getCustomServiceTaskTypes()} (case-insensitive)
+   */
+  protected boolean isCustomServiceTaskType(String type) {
+    ProcessEngineConfigurationImpl configuration = Context.getProcessEngineConfiguration();
+    if (configuration == null || configuration.getCustomServiceTaskTypes() == null) {
+      return false;
+    }
+    for (String customType : configuration.getCustomServiceTaskTypes()) {
+      if (customType != null && customType.equalsIgnoreCase(type)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
    * @param elementName
    * @param serviceTaskElement the element that contains the camunda service task definition
    *   (e.g. camunda:class attributes)
@@ -2289,15 +2307,7 @@ public class BpmnParse extends Parse {
     String resultVariableName = parseResultVariable(serviceTaskElement);
 
     if (type != null) {
-      if (type.equalsIgnoreCase("mail")) {
-        parseEmailServiceTask(activity, serviceTaskElement, parseFieldDeclarations(serviceTaskElement));
-      } else if (type.equalsIgnoreCase("shell")) {
-        parseShellServiceTask(activity, serviceTaskElement, parseFieldDeclarations(serviceTaskElement));
-      } else if (type.equalsIgnoreCase("external")) {
-        parseExternalServiceTask(activity, serviceTaskElement, camundaPropertiesElement);
-      } else {
-        addError("Invalid usage of type attribute on " + elementName + ": '" + type + "'", serviceTaskElement);
-      }
+      parseServiceTaskTypeAttribute(activity, elementName, type, serviceTaskElement, camundaPropertiesElement);
     } else if (className != null && className.trim().length() > 0) {
       if (resultVariableName != null) {
         addError("'resultVariableName' not supported for " + elementName + " elements using 'class'", serviceTaskElement);
@@ -2314,6 +2324,29 @@ public class BpmnParse extends Parse {
     } else if (expression != null && expression.trim().length() > 0) {
       activity.setActivityBehavior(new ServiceTaskExpressionActivityBehavior(expressionManager.createExpression(expression), resultVariableName));
 
+    }
+  }
+
+  /**
+   * Handles the {@code type} attribute of a service-task-like element.
+   */
+  protected void parseServiceTaskTypeAttribute(
+      ActivityImpl activity,
+      String elementName,
+      String type,
+      Element serviceTaskElement,
+      Element camundaPropertiesElement) {
+
+    if (type.equalsIgnoreCase("mail")) {
+      parseEmailServiceTask(activity, serviceTaskElement, parseFieldDeclarations(serviceTaskElement));
+    } else if (type.equalsIgnoreCase("shell")) {
+      parseShellServiceTask(activity, serviceTaskElement, parseFieldDeclarations(serviceTaskElement));
+    } else if (type.equalsIgnoreCase("external")) {
+      parseExternalServiceTask(activity, serviceTaskElement, camundaPropertiesElement);
+    } else if (!isCustomServiceTaskType(type)) {
+      // Custom types intentionally leave the behavior unset: a BpmnParseListener
+      // registered by the claiming ProcessEnginePlugin sets the ActivityBehavior.
+      addError("Invalid usage of type attribute on " + elementName + ": '" + type + "'", serviceTaskElement);
     }
   }
 
