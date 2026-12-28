@@ -193,6 +193,23 @@ public class VariableInstanceQueryTest extends PluggableProcessEngineTest {
 
   @Test
   @Deployment(resources={"org/finos/fluxnova/bpm/engine/test/api/runtime/oneTaskProcess.bpmn20.xml"})
+  public void testQueryByVariableNameLikeIgnoreCase() {
+    // given
+    Map<String, Object> variables = new HashMap<>();
+    variables.put("variableName", "test");
+    runtimeService.startProcessInstanceByKey(PROC_DEF_KEY, variables);
+
+    // when
+    VariableInstanceQuery query = runtimeService.createVariableInstanceQuery()
+        .variableNameLike("variablen%")
+        .matchVariableNamesIgnoreCase();
+
+    // then
+    assertEquals("variableName", query.singleResult().getName());
+  }
+
+  @Test
+  @Deployment(resources={"org/finos/fluxnova/bpm/engine/test/api/runtime/oneTaskProcess.bpmn20.xml"})
   public void testQueryByVariableName_EmptyString() {
     // given
     String varName = "testVar";
