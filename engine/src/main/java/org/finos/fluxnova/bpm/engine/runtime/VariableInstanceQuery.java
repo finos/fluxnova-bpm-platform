@@ -104,8 +104,8 @@ public interface VariableInstanceQuery extends Query<VariableInstanceQuery, Vari
   VariableInstanceQuery activityInstanceIdIn(String... activityInstanceIds);
 
   /**
-   * The query will match the names of variables in a case-insensitive way.<br>
-   * Note: This affects all <code>variableValueXXX</code> filters:
+   * The query will match variable names in a case-insensitive way. This affects
+   * {@link #variableName(String)}, {@link #variableNameLike(String)}, and all <code>variableValueXXX</code> filters:
    * <ul>
    *  <li>{@link #variableValueEquals(String, Object)}</li>
    *  <li>{@link #variableValueGreaterThan(String, Object)}</li>
@@ -117,9 +117,7 @@ public interface VariableInstanceQuery extends Query<VariableInstanceQuery, Vari
    * </ul>
    * It does not affect:
    * <ul>
-   *  <li>{@link #variableName(String)}</li>
    *  <li>{@link #variableNameIn(String...)}</li>
-   *  <li>{@link #variableNameLike(String)}</li>
    * <ul>
    */
   VariableInstanceQuery matchVariableNamesIgnoreCase();

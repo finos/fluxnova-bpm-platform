@@ -366,7 +366,16 @@
 
             <!-- variableName -->
             <if test="variableName != null">
-              and RES.NAME_ = #{variableName}
+              and
+              <choose>
+                <when test="variableNamesIgnoreCase">
+                  UPPER(RES.NAME_) = UPPER(#{variableName})
+                </when>
+                <otherwise>
+                  RES.NAME_ = #{variableName}
+                </otherwise>
+              </choose>
+              ${collationForCaseSensitivity}
             </if>
 
             <!-- variablesNames -->
