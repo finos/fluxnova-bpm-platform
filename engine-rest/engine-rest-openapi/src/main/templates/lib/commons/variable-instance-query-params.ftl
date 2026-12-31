@@ -110,7 +110,7 @@
   },
   "variableNamesIgnoreCase": {
     "type": "boolean",
-    "desc": "Match all variable names provided in `variableValues` case-insensitively. If set to `true`
+    "desc": "Match all variable names provided in `variableName` and `variableNameLike` case-insensitively. If set to `true`
             **variableName** and **variablename** are treated as equal."
   },
   "variableValuesIgnoreCase": {

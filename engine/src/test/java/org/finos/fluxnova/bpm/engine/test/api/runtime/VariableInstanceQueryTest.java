@@ -137,6 +137,26 @@ public class VariableInstanceQueryTest extends PluggableProcessEngineTest {
 
   @Test
   @Deployment(resources={"org/finos/fluxnova/bpm/engine/test/api/runtime/oneTaskProcess.bpmn20.xml"})
+  public void testQueryByVariableNameIgnoreCase() {
+    // given
+    Map<String, Object> variables = new HashMap<>();
+    variables.put("variableName", "test");
+    runtimeService.startProcessInstanceByKey(PROC_DEF_KEY, variables);
+
+    // when
+    VariableInstanceQuery caseSensitiveQuery = runtimeService.createVariableInstanceQuery()
+        .variableName("variablename");
+    VariableInstanceQuery caseInsensitiveQuery = runtimeService.createVariableInstanceQuery()
+        .variableName("variablename")
+        .matchVariableNamesIgnoreCase();
+
+    // then
+    assertNull(caseSensitiveQuery.singleResult());
+    assertEquals("variableName", caseInsensitiveQuery.singleResult().getName());
+  }
+
+  @Test
+  @Deployment(resources={"org/finos/fluxnova/bpm/engine/test/api/runtime/oneTaskProcess.bpmn20.xml"})
   public void testQueryByVariableNames() {
     // given
     String variableValue = "a";
@@ -189,6 +209,23 @@ public class VariableInstanceQueryTest extends PluggableProcessEngineTest {
     assertEquals("string%Var", var.getName());
     assertEquals("test", var.getValue());
     assertEquals("string", var.getTypeName());
+  }
+
+  @Test
+  @Deployment(resources={"org/finos/fluxnova/bpm/engine/test/api/runtime/oneTaskProcess.bpmn20.xml"})
+  public void testQueryByVariableNameLikeIgnoreCase() {
+    // given
+    Map<String, Object> variables = new HashMap<>();
+    variables.put("variableName", "test");
+    runtimeService.startProcessInstanceByKey(PROC_DEF_KEY, variables);
+
+    // when
+    VariableInstanceQuery query = runtimeService.createVariableInstanceQuery()
+        .variableNameLike("variablen%")
+        .matchVariableNamesIgnoreCase();
+
+    // then
+    assertEquals("variableName", query.singleResult().getName());
   }
 
   @Test
